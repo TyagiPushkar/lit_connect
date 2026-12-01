@@ -136,6 +136,7 @@ function VstExam() {
               <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
               <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
               <MenuItem value="BCA">BCA</MenuItem>
+                <MenuItem value="+2">+2</MenuItem>
             </Select>
           </FormControl>
         </Grid>
