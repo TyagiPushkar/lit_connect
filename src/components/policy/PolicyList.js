@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthContext';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DoneIcon from '@mui/icons-material/Done';
 import CloseIcon from '@mui/icons-material/Close';
+import { POLICY_ROUTES } from "../../routes";
 function PolicyList() {
     const { user } = useAuth();
 
@@ -16,7 +17,7 @@ function PolicyList() {
 
     const fetchPolicies = async () => {
         try {
-            const response = await axios.get(`https://namami-infotech.com/LIT/src/policy/view_policy.php?Tenent_Id=${user.tenent_id}`);
+            const response = await axios.get(`${POLICY_ROUTES.VIEW_POLICY}?Tenent_Id=${user.tenent_id}`);
             if (response.data.success) {
                 setPolicies(response.data.data);
             } else {
@@ -29,7 +30,7 @@ function PolicyList() {
 
     const handleTogglePolicyStatus = async (policyId, action) => {
         try {
-            const response = await axios.post('https://namami-infotech.com/LIT/src/policy/disable_policy.php', { PolicyId: policyId, action });
+            const response = await axios.post(POLICY_ROUTES.DISABLE_POLICY, { PolicyId: policyId, action });
             if (response.data.success) {
                 fetchPolicies(); // Refresh the list
             } else {

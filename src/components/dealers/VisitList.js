@@ -5,6 +5,7 @@ import { saveAs } from "file-saver";
 import AttendanceReport from "./AttendanceReport";
 import PTMReport from "./PTMReport";
 import SalaryList from "../employee/SalaryList";
+import { EMPLOYEE_ROUTES, VISIT_ROUTES } from "../../routes";
 // import SalarySlip from '../employee/SalarySlip';
 
 const VisitList = () => {
@@ -19,7 +20,7 @@ const VisitList = () => {
     const fetchEmployees = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/LIT/src/employee/all_members.php",
+          EMPLOYEE_ROUTES.ALL_MEMBERS,
         );
         if (response.data.success) {
           setEmployees(response.data.data);
@@ -40,7 +41,7 @@ const VisitList = () => {
       setError("");
       try {
         const response = await axios.get(
-          `https://namami-infotech.com/LIT/src/visit/get_visits_entry.php?role=HR`,
+          `${VISIT_ROUTES.GET_VISITS_ENTRY}?role=HR`,
         );
         if (response.data.success) {
           const filteredVisits = response.data.data.filter((visit) => {

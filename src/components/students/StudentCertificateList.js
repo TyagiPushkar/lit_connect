@@ -21,6 +21,7 @@ import VariableFeeManager from './VariableFeeManager';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { AUTH_ROUTES, EMPLOYEE_ROUTES, FEES_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 const StudentsCertificateList = () => {
     const { user } = useAuth();
@@ -64,7 +65,7 @@ const StudentsCertificateList = () => {
 
     const fetchLibraryTransactions = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/LIT/src/students/get_student.php');
+            const response = await axios.get(STUDENTS_ROUTES.GET_STUDENT);
             if (response.data.success) {
                 const sorted = response.data.data.sort((a, b) => b.TransactionId - a.TransactionId);
                 setTransactions(sorted);
@@ -81,7 +82,7 @@ const StudentsCertificateList = () => {
 
     const fetchEmployeeStatus = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/LIT/src/employee/list_employee.php?Tenent_Id=1');
+            const response = await axios.get(`${EMPLOYEE_ROUTES.LIST_EMPLOYEE}?Tenent_Id=1`);
             if (response.data.success) {
                 // Create a map of employee/student IDs to their IsActive status
                 const statusMap = {};
@@ -190,7 +191,7 @@ const StudentsCertificateList = () => {
             const action = currentStatus ? "disable" : "enable";
             
             const response = await axios.post(
-                "https://namami-infotech.com/LIT/src/employee/disable_employee.php",
+                EMPLOYEE_ROUTES.DISABLE_EMPLOYEE,
                 {
                     EmpId: student.StudentID,
                     action: action,
@@ -236,7 +237,7 @@ const StudentsCertificateList = () => {
         }
     
         try {
-            const response = await axios.post('https://namami-infotech.com/LIT/src/fees/variable.php', {
+            const response = await axios.post(FEES_ROUTES.VARIABLE, {
                 student_id: selectedStudent,
                 particular,
                 amount
@@ -317,7 +318,7 @@ const StudentsCertificateList = () => {
     const handleRemoveMobileID = async (StudentID) => {
         try {
             const response = await fetch(
-                "https://namami-infotech.com/LIT/src/auth/remove_device.php",
+                AUTH_ROUTES.REMOVE_DEVICE,
                 {
                     method: "POST",
                     headers: {
@@ -352,7 +353,7 @@ const StudentsCertificateList = () => {
             marginBottom: 16,
           }}
         >
-          <h2>Students Certificate List</h2>
+          <h2 style={{ color: "#CC7A00" }}>Students Certificate List</h2>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             
 

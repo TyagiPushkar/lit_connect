@@ -20,6 +20,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import axios from "axios";
 import logo from "../../assets/images (1).png";
+import { STUDENTS_ROUTES } from "../../routes";
 
 const FeeReceiptDialog = ({
   open,
@@ -70,7 +71,7 @@ const FeeReceiptDialog = ({
     setLoadingStudent(true);
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/students/get_student_id.php?StudentId=${studentId}`
+        `${STUDENTS_ROUTES.GET_STUDENT_ID}?StudentId=${studentId}`
       );
       if (response.data && response.data.success && response.data.data) {
         setStudentDetails(response.data.data);

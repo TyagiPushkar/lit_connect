@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
     Box,
     Button,
@@ -14,41 +14,27 @@ import DownloadIcon from '@mui/icons-material/Download';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
 import ListInternalExam from './ListInternalExam';
+import { REPORT_ROUTES } from "../../routes";
+import { formatSubjectLabel, useReportOptions, useReportSubjects } from "./useReportOptions";
 
 function InternalExam() {
     const [course, setCourse] = useState('');
     const [sem, setSem] = useState('');
     const [subject, setSubject] = useState('');
     const [file, setFile] = useState(null);
-    const [subjectsList, setSubjectsList] = useState([]);
-
-    useEffect(() => {
-        const fetchSubjects = async () => {
-            if (!course || !sem) return;
-
-            try {
-                const res = await fetch(`https://namami-infotech.com/LIT/src/menu/subjects.php?Course=${course}&Sem=${sem}`);
-                const result = await res.json();
-                if (result.success) {
-                    setSubjectsList(result.data || []);
-                } else {
-                    setSubjectsList([]);
-                    Swal.fire({
-                        icon: 'info',
-                        title: result.message || 'No subjects found.',
-                    });
-                }
-            } catch (error) {
-                console.error(error);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Failed to fetch subjects.',
-                });
-            }
-        };
-
-        fetchSubjects();
-    }, [course, sem]);
+    const { courses, semesters } = useReportOptions(course);
+    const { subjectsList, setSubjectsList } = useReportSubjects(course, sem, {
+        onNoSubjects: (message) =>
+            Swal.fire({
+                icon: 'info',
+                title: message || 'No subjects found.',
+            }),
+        onError: () =>
+            Swal.fire({
+                icon: 'error',
+                title: 'Failed to fetch subjects.',
+            }),
+    });
 
     const handleDownloadSample = () => {
         const sampleData = [
@@ -84,7 +70,7 @@ function InternalExam() {
     formData.append('file', file);
 
     try {
-        const res = await fetch('https://namami-infotech.com/LIT/src/report/add_internal_exam_marks.php', {
+        const res = await fetch(REPORT_ROUTES.ADD_INTERNAL_EXAM_MARKS, {
             method: 'POST',
             body: formData,
         });
@@ -129,13 +115,23 @@ function InternalExam() {
                         <Select
                             value={course}
                             label="Course"
-                            onChange={(e) => setCourse(e.target.value)}
+                            onChange={(e) => {
+                                setCourse(e.target.value);
+                                setSem('');
+                                setSubject('');
+                            }}
                         >
+<<<<<<< HEAD
                             <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                             <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                             <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                             <MenuItem value="BCA">BCA</MenuItem>
                                 <MenuItem value="+2">+2</MenuItem>
+=======
+                            {courses.map((c) => (
+                                <MenuItem key={c} value={c}>{c}</MenuItem>
+                            ))}
+>>>>>>> 82e19f6 (changes token)
                         </Select>
                     </FormControl>
                 </Grid>
@@ -146,9 +142,12 @@ function InternalExam() {
                         <Select
                             value={sem}
                             label="Semester"
-                            onChange={(e) => setSem(e.target.value)}
+                            onChange={(e) => {
+                                setSem(e.target.value);
+                                setSubject('');
+                            }}
                         >
-                            {[1, 2, 3, 4, 5, 6].map((num) => (
+                            {semesters.map((num) => (
                                 <MenuItem key={num} value={num}>{num}</MenuItem>
                             ))}
                         </Select>
@@ -166,7 +165,7 @@ function InternalExam() {
                         >
                             {subjectsList.map((subj, index) => (
                                 <MenuItem key={index} value={subj.Subject}>
-                                    {subj.Subject} ({subj.SubjectCode || '-'})
+                                    {formatSubjectLabel(subj.Subject, subj.SubjectCode)}
                                 </MenuItem>
                             ))}
                         </Select>

@@ -11,7 +11,6 @@ import {
   Paper,
   Snackbar,
   TablePagination,
-  TableFooter,
   Button,
   TextField,
   MenuItem,
@@ -37,6 +36,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import * as XLSX from 'xlsx';
+import { FEES_ROUTES } from "../../routes";
 
 // Placeholder for AddFeeStructureDialog if it's not provided
 const AddFeeStructureDialog = ({ open, onClose, onSuccess }) => {
@@ -92,7 +92,7 @@ const VariableFeesTransaction = () => {
   const fetchFeeStructures = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/fees/get_variable_fees_transaction.php",
+        FEES_ROUTES.GET_VARIABLE_FEES_TRANSACTION,
       );
       if (response.data.success) {
         setStructures(response.data.data);
@@ -427,18 +427,30 @@ const VariableFeesTransaction = () => {
           onSuccess={fetchFeeStructures}
         />
 
-        <TableContainer
-          component={Paper}
+        <Box
           sx={{
             width: '100%',
             flexGrow: 1,
-            overflowY: 'auto',
+            flexShrink: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            backgroundColor: '#ffffff',
             borderRadius: 2,
             boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
             border: '1px solid rgba(224, 224, 224, 1)'
           }}
         >
-          <Table stickyHeader>
+          <TableContainer
+            sx={{
+              width: '100%',
+              flexGrow: 1,
+              minHeight: 0,
+              overflow: 'auto'
+            }}
+          >
+            <Table stickyHeader>
             <TableHead sx={{
               '& th': {
                 backgroundColor: '#CC7A00 !important',
@@ -509,26 +521,23 @@ const VariableFeesTransaction = () => {
                   </TableRow>
                 ))}
             </TableBody>
-            <TableFooter sx={{
-              position: 'sticky',
-              bottom: 0,
-              backgroundColor: '#ffffff',
-              zIndex: 1,
-              '& td': { backgroundColor: '#ffffff' }
-            }}>
-              <TableRow>
-                <TablePagination
-                  rowsPerPageOptions={[5, 10, 15, 25]}
-                  count={filteredStructures.length}
-                  rowsPerPage={rowsPerPage}
-                  page={page}
-                  onPageChange={handleChangePage}
-                  onRowsPerPageChange={handleChangeRowsPerPage}
-                />
-              </TableRow>
-            </TableFooter>
           </Table>
         </TableContainer>
+          <TablePagination
+            component="div"
+            rowsPerPageOptions={[5, 10, 15, 25]}
+            count={filteredStructures.length}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+            sx={{
+              flexShrink: 0,
+              borderTop: '1px solid rgba(224, 224, 224, 1)',
+              backgroundColor: '#ffffff'
+            }}
+          />
+        </Box>
         {/* Fee Payment Receipt Dialog */}
         {selectedTransaction && (
           <TransactionDialog

@@ -15,7 +15,11 @@ function AdminTask() {
       <Box sx={{ width: drawerWidth, flexShrink: 0 }}>
         <Sidebar />
       </Box>
-      <Box component="main" sx={{ flexGrow: 1, p: 0 }}>
+      <Box
+        component="main"
+        className="scrollable-y"
+        sx={{ flexGrow: 1, p: 0, minWidth: 0, height: "100vh", overflowY: "auto" }}
+      >
         <Navbar />
         <div style={{ marginTop: "0px", marginLeft: "0px" }}>
           <AdminTaskList/>

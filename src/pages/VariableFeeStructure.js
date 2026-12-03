@@ -2,7 +2,6 @@ import React from 'react';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
 import { Box, useMediaQuery } from '@mui/material';
-import VariableFeesTransaction from '../components/fees/VariableFeesTransaction';
 import VariableFeeStructureList from '../components/fees/VariableFeeStructureList';
 
 function VariableFeeStructure() {

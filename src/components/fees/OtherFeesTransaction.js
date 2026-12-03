@@ -39,6 +39,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { useAuth } from "../auth/AuthContext";
 import * as XLSX from 'xlsx';
 import FeeReceiptDialog from "./FeeReceiptDialog";
+import { FEES_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 const OtherFeesTransaction = () => {
   const { user } = useAuth();
@@ -107,7 +108,7 @@ const [remarkFilter, setRemarkFilter] = useState("");
   const fetchOtherFeesTransactions = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/fees/get_other_fees_transactions.php",
+        FEES_ROUTES.GET_OTHER_FEES_TRANSACTIONS,
       );
       if (response.data.success) {
         setTransactions(response.data.data);
@@ -125,7 +126,7 @@ const [remarkFilter, setRemarkFilter] = useState("");
     setLoadingStudents(true);
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/students/get_student.php?search=${searchText}`
+        `${STUDENTS_ROUTES.GET_STUDENT}?search=${searchText}`
       );
       if (response.data.success) {
         setStudents(response.data.data);
@@ -171,7 +172,7 @@ const [remarkFilter, setRemarkFilter] = useState("");
   const handleSubmit = async () => {
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/fees/add_other_fees_transaction.php",
+        FEES_ROUTES.ADD_OTHER_FEES_TRANSACTION,
         formData
       );
       if (response.data.success) {

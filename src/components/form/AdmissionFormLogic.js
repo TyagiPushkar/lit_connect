@@ -16,6 +16,7 @@ import {
   FormGroup,
   FormLabel,
 } from "@mui/material";
+import { MENU_ROUTES } from "../../routes";
 
 function AdmissionFormLogic() {
   const [pages, setPages] = useState([]);
@@ -34,13 +35,13 @@ function AdmissionFormLogic() {
     const fetchData = async () => {
       try {
         const menuRes = await axios.get(
-          "https://namami-infotech.com/LIT/src/menu/get_menu.php",
+          MENU_ROUTES.GET_MENU,
         );
         const checkpointRes = await axios.get(
-          "https://namami-infotech.com/LIT/src/menu/get_checkpoints.php",
+          MENU_ROUTES.GET_CHECKPOINTS,
         );
         const typeRes = await axios.get(
-          "https://namami-infotech.com/LIT/src/menu/get_types.php",
+          MENU_ROUTES.GET_TYPES,
         );
 
         const checkpointIds = menuRes.data.data[0].CheckpointId.split(";").map(
@@ -327,7 +328,7 @@ function AdmissionFormLogic() {
 
       try {
         await axios.post(
-          "https://namami-infotech.com/LIT/src/menu/add_transaction.php",
+          MENU_ROUTES.ADD_TRANSACTION,
           {
             menuId,
             ActivityId: activityId,
@@ -339,7 +340,7 @@ function AdmissionFormLogic() {
 
         if (Object.keys(imageData).length > 0) {
           await axios.post(
-            "https://namami-infotech.com/LIT/src/menu/add_image.php",
+            MENU_ROUTES.ADD_IMAGE,
             {
               menuId,
               ActivityId: activityId,

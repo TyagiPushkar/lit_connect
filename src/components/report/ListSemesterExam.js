@@ -28,6 +28,8 @@ import DownloadIcon from "@mui/icons-material/Download";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useAuth } from "../auth/AuthContext";
+import { REPORT_ROUTES } from "../../routes";
+import { useReportOptions } from "./useReportOptions";
 
 function ListSemesterExam({ setView }) {
     const { user } = useAuth();
@@ -41,38 +43,20 @@ function ListSemesterExam({ setView }) {
     const [course, setCourse] = useState("");
     const [sem, setSem] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
-    const [studentMap, setStudentMap] = useState({});
+    const { courses, semesters, studentMap } = useReportOptions(course);
 
     // Per-row edit state: { cgpa, remark }
     const [editId, setEditId] = useState(null);
     const [editCgpa, setEditCgpa] = useState("");
     const [editRemark, setEditRemark] = useState("");
 
-    // Fetch student name map for Principal view
-    useEffect(() => {
-        if (!isPrincipal) return;
-        const fetchStudents = async () => {
-            try {
-                const res = await axios.get(
-                    "https://namami-infotech.com/LIT/src/students/get_student.php",
-                );
-                if (res.data.success) {
-                    const map = {};
-                    res.data.data.forEach((s) => {
-                        map[String(s.StudentID).toLowerCase()] = s.CandidateName;
-                    });
-                    setStudentMap(map);
-                }
-            } catch (err) {
-                console.error("Failed to fetch students", err);
-            }
-        };
-        fetchStudents();
-    }, [isPrincipal]);
-
     // Fetch exam records when course + sem selected
     useEffect(() => {
-        if (course && sem) fetchRecords();
+        if (course && sem) {
+            fetchRecords();
+        } else {
+            setRecords([]);
+        }
     }, [course, sem]);
 
     // Search filter
@@ -84,7 +68,7 @@ function ListSemesterExam({ setView }) {
         setLoading(true);
         try {
             const { data } = await axios.get(
-                "https://namami-infotech.com/LIT/src/report/list_semester_exam.php",
+                REPORT_ROUTES.LIST_SEMESTER_EXAM,
                 { params: { Course: course, Sem: sem } },
             );
             if (data.success) setRecords(data.data);
@@ -122,7 +106,7 @@ function ListSemesterExam({ setView }) {
     const handleSave = async (id) => {
         try {
             const response = await axios.post(
-                "https://namami-infotech.com/LIT/src/report/edit_semester_exam.php",
+                REPORT_ROUTES.EDIT_SEMESTER_EXAM,
                 { Id: id, CGPA: editCgpa, Remark: editRemark },
             );
 
@@ -167,7 +151,7 @@ function ListSemesterExam({ setView }) {
 
         const head = [["Student Name", "Student ID", "Course", "Semester", "CGPA", "Remarks"]];
         const body = filteredRecords.map((row) => [
-            studentMap[String(row.StudId)] || "-",
+            studentMap[String(row.StudId).toLowerCase()] || "-",
             row.StudId,
             row.Course,
             row.Sem,
@@ -222,14 +206,25 @@ function ListSemesterExam({ setView }) {
                             <InputLabel>Course</InputLabel>
                             <Select
                                 value={course}
-                                onChange={(e) => setCourse(e.target.value)}
+                                onChange={(e) => {
+                                    setCourse(e.target.value);
+                                    setSem("");
+                                }}
                                 label="Course"
                             >
+<<<<<<< HEAD
                                 <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                                 <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                                 <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                                 <MenuItem value="BCA">BCA</MenuItem>
                                     <MenuItem value="+2">+2</MenuItem>
+=======
+                                {courses.map((c) => (
+                                    <MenuItem key={c} value={c}>
+                                        {c}
+                                    </MenuItem>
+                                ))}
+>>>>>>> 82e19f6 (changes token)
                             </Select>
                         </FormControl>
                     </Grid>
@@ -241,7 +236,7 @@ function ListSemesterExam({ setView }) {
                                 onChange={(e) => setSem(e.target.value)}
                                 label="Semester"
                             >
-                                {[1, 2, 3, 4, 5, 6].map((num) => (
+                                {semesters.map((num) => (
                                     <MenuItem key={num} value={num}>
                                         {num}
                                     </MenuItem>
@@ -293,7 +288,7 @@ function ListSemesterExam({ setView }) {
                                             <TableRow key={row.Id}>
                                                 {isPrincipal ? (
                                                     <TableCell>
-                                                        {studentMap[String(row.StudId)] || "—"}
+                                                        {studentMap[String(row.StudId).toLowerCase()] || "—"}
                                                     </TableCell>
                                                 ) : (
                                                     <TableCell>

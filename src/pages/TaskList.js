@@ -15,11 +15,13 @@ function TaskList() {
     >
       <Box
         component="main"
+        className="scrollable-y"
         sx={{
           width: "100%",
           p: isMobile ? 0 : 0,
           maxWidth: "100%",
           overflowX: "hidden",
+          overflowY: "auto",
         }}
       >
         <ViewTask />

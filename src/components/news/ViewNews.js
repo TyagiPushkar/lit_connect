@@ -6,6 +6,7 @@ import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 import AddCollegeNews from './AddCollegeNews';
 import CollegeNewsCard from './CollegeNewsCard';
+import { NOTIFICATION_ROUTES } from "../../routes";
 
 function ViewNews() {
   const [news, setNews] = useState([]);
@@ -17,7 +18,7 @@ function ViewNews() {
   const fetchNews = async () => {
     setLoading(true);
     try {
-      const response = await axios.get('https://namami-infotech.com/LIT/src/notification/get_college_news.php');
+      const response = await axios.get(NOTIFICATION_ROUTES.GET_COLLEGE_NEWS);
       setNews(response.data.news || []);
     } catch (err) {
       console.error('Failed to load news:', err);

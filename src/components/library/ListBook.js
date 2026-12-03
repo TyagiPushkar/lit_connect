@@ -11,6 +11,7 @@ import AddIcon from '@mui/icons-material/Add';
 import DownloadIcon from '@mui/icons-material/Download';
 import axios from 'axios';
 import * as XLSX from 'xlsx';
+import { LIBRARY_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 function ListBook({ setView, defaultStatusFilter = '' }) {
     const [books, setBooks] = useState([]);
@@ -55,7 +56,7 @@ function ListBook({ setView, defaultStatusFilter = '' }) {
 
     const fetchBooks = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/LIT/src/library/list_book.php');
+            const response = await axios.get(LIBRARY_ROUTES.LIST_BOOK);
             if (response.data.success) {
                 setBooks(response.data.data);
                 if (defaultStatusFilter) {
@@ -71,7 +72,7 @@ function ListBook({ setView, defaultStatusFilter = '' }) {
 
     const fetchStudents = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/LIT/src/students/get_student.php');
+            const response = await axios.get(STUDENTS_ROUTES.GET_STUDENT);
             if (response.data.success) {
                 setStudents(response.data.data);
             }
@@ -135,7 +136,7 @@ function ListBook({ setView, defaultStatusFilter = '' }) {
     const handleAddBook = async () => {
         try {
             const res = await axios.post(
-                'https://namami-infotech.com/LIT/src/library/add_book.php',
+                LIBRARY_ROUTES.ADD_BOOK,
                 newBook
             );
             if (res.data.success) {

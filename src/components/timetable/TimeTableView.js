@@ -38,6 +38,7 @@ import {
   Room as RoomIcon,
 } from "@mui/icons-material"
 import axios from "axios"
+import { MENU_ROUTES, TIMETABLE_ROUTES } from "../../routes";
 
 // Constants
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -105,7 +106,7 @@ const ModernTimeTableView = () => {
     setLoading(true)
     setError(null)
     try {
-      const res = await axios.get(`https://namami-infotech.com/LIT/src/timetable/get_time_table.php`, {
+      const res = await axios.get(TIMETABLE_ROUTES.GET_TIME_TABLE, {
         params: {
           Course: course,
           Sem: semester,
@@ -141,7 +142,7 @@ const ModernTimeTableView = () => {
 
   const fetchSubjects = async () => {
     try {
-      const res = await axios.get(`https://namami-infotech.com/LIT/src/menu/subjects.php`, {
+      const res = await axios.get(MENU_ROUTES.SUBJECTS, {
         params: {
           Course: course,
           Sem: semester,
@@ -213,7 +214,7 @@ const ModernTimeTableView = () => {
         room: formData.room,
       }
 
-      const res = await axios.post("https://namami-infotech.com/LIT/src/timetable/add_time_table.php", payload, {
+      const res = await axios.post(TIMETABLE_ROUTES.ADD_TIME_TABLE, payload, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -249,7 +250,7 @@ const ModernTimeTableView = () => {
       )
 
       if (existing) {
-        const res = await axios.delete("https://namami-infotech.com/LIT/src/timetable/delete_time_table.php", {
+        const res = await axios.delete(TIMETABLE_ROUTES.DELETE_TIME_TABLE, {
           data: { timetable_id: existing.timetable_id },
         })
 

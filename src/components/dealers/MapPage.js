@@ -49,6 +49,19 @@ import { motion } from "framer-motion"
 import axios from "axios"
 import { useAuth } from "../auth/AuthContext"
 import VisitMap from "./VisitMap"
+import { ATTENDANCE_ROUTES, EMPLOYEE_ROUTES, VISIT_ROUTES } from "../../routes";
+
+const cardSurfaceSx = {
+  borderRadius: 2,
+  border: "1px solid rgba(0, 0, 0, 0.06)",
+  boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+};
+
+const sectionTitleProps = {
+  variant: "h6",
+  fontSize: "1.05rem",
+  fontWeight: 600,
+};
 
 // Compact Stats Card Component
 const StatsCard = ({ icon, title, value, subtitle, color, trend }) => {
@@ -63,13 +76,15 @@ const StatsCard = ({ icon, title, value, subtitle, color, trend }) => {
         transition: { duration: 0.2 },
       }}
       sx={{
+        ...cardSurfaceSx,
         height: "100%",
-        borderLeft: `3px solid ${color}`,
+        overflow: "hidden",
+        borderLeft: `4px solid ${color}`,
         background: `linear-gradient(135deg, ${color}08 0%, ${color}03 100%)`,
-        minHeight: 80,
+        minHeight: 70,
       }}
     >
-      <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
+      <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 } }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Avatar 
             sx={{ 
@@ -213,7 +228,7 @@ function MapPage() {
       const fetchEmployees = async () => {
         try {
           const response = await axios.get(
-            `https://namami-infotech.com/LIT/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
+            `${EMPLOYEE_ROUTES.LIST_EMPLOYEE}?Tenent_Id=${user.tenent_id}`,
           )
           if (response.data.success) {
             setEmployees(response.data.data)
@@ -247,7 +262,7 @@ function MapPage() {
   const fetchAttendanceData = async (empId, date) => {
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/attendance/view_attendance.php?EmpId=${empId}`,
+        `${ATTENDANCE_ROUTES.VIEW_ATTENDANCE}?EmpId=${empId}`,
       )
       if (response.data.success && response.data.data.length > 0) {
         const formattedDate = date.toLocaleDateString("en-GB")
@@ -276,7 +291,7 @@ function MapPage() {
 
       // Fetch visits
       const visitsResponse = await axios.get(
-        `https://namami-infotech.com/LIT/src/visit/view_visit.php?empId=${selectedEmpId}&date=${formattedDate}`,
+        `${VISIT_ROUTES.VIEW_VISIT}?empId=${selectedEmpId}&date=${formattedDate}`,
       )
 
       // Fetch attendance data
@@ -416,40 +431,58 @@ function MapPage() {
   const timelineData = createTimelineData()
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f8fafc", minHeight: "100vh" }}>
+    <Box
+      sx={{
+        p: { xs: 1.5, md: 2 },
+        bgcolor: "#f8fafc",
+        flex: 1,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        overflow: { xs: "visible", lg: "hidden" },
+        boxSizing: "border-box",
+      }}
+    >
       {/* Header */}
-      <Paper elevation={1} sx={{ p: 3, mb: 3, borderRadius: 2 }}>
-        <Box sx={{ display: "flex", flexDirection: { xs: 'column', md: 'row' }, justifyContent: "space-between", alignItems: { xs: 'stretch', md: 'center' }, gap: 2 }}>
-          <Typography variant="h5" fontWeight="bold" color="#8d0638ff">
-            Field Activity Tracker
-          </Typography>
-          
-          <Box sx={{ display: 'flex', gap: 1, alignSelf: { xs: 'stretch', md: 'center' } }}>
-            <Button
-              variant={viewMode === "map" ? "contained" : "outlined"}
-              onClick={() => setViewMode("map")}
-              size="small"
-              startIcon={<MapIcon />}
-              sx={{ flex: 1 }}
+      <Paper
+        elevation={0}
+        sx={{
+          ...cardSurfaceSx,
+          p: { xs: 1.5, md: 1.75 },
+          mb: 1.5,
+          flexShrink: 0,
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", md: "row" },
+            justifyContent: "space-between",
+            alignItems: { xs: "stretch", md: "center" },
+            flexWrap: "wrap",
+            gap: 1.5,
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 1.5,
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
+            <Typography
+              variant="h5"
+              fontWeight="bold"
+              color="#8d0638ff"
+              sx={{ fontSize: { xs: "1.2rem", md: "1.35rem" }, whiteSpace: "nowrap" }}
             >
-              Map
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "contained" : "outlined"}
-              onClick={() => setViewMode("list")}
-              size="small"
-              startIcon={<ListAlt />}
-              sx={{ flex: 1 }}
-            >
-              List
-            </Button>
-          </Box>
-        </Box>
+              Field Activity Tracker
+            </Typography>
 
-        {/* Filters */}
-        <Grid container spacing={2} alignItems="center" sx={{ mt: 2 }}>
-          {user.role === "Admin" && (
-            <Grid item xs={12} sm={6} md={4}>
+            {user.role === "Admin" && (
               <Autocomplete
                 size="small"
                 options={employees}
@@ -466,45 +499,60 @@ function MapPage() {
                     fullWidth
                   />
                 )}
+                sx={{ width: { xs: "100%", sm: 220 } }}
               />
-            </Grid>
-          )}
+            )}
 
-          <Grid item xs={12} sm={6} md={3}>
             <TextField
               size="small"
               type="date"
               value={selectedDate.toISOString().substr(0, 10)}
               onChange={handleDateChange}
               variant="outlined"
-              fullWidth
+              sx={{ width: { xs: "100%", sm: 170 } }}
             />
-          </Grid>
 
-          <Grid item xs={12} sm={6} md={2}>
             <Button
               variant="contained"
               onClick={fetchData}
               disabled={loading || !selectedEmpId}
-              fullWidth
-              startIcon={loading ? <CircularProgress size={16} /> : <Analytics />}
-              size="small"
+              startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Analytics />}
+              sx={{ height: 40, px: 2.5, whiteSpace: "nowrap", width: { xs: "100%", sm: "auto" } }}
             >
               {loading ? "Loading..." : "Analyze"}
             </Button>
-          </Grid>
-        </Grid>
+          </Box>
+
+          <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
+            <Button
+              variant={viewMode === "map" ? "contained" : "outlined"}
+              onClick={() => setViewMode("map")}
+              startIcon={<MapIcon />}
+              sx={{ flex: { xs: 1, md: "none" }, height: 36, px: 2, whiteSpace: "nowrap" }}
+            >
+              Map
+            </Button>
+            <Button
+              variant={viewMode === "list" ? "contained" : "outlined"}
+              onClick={() => setViewMode("list")}
+              startIcon={<ListAlt />}
+              sx={{ flex: { xs: 1, md: "none" }, height: 36, px: 2, whiteSpace: "nowrap" }}
+            >
+              List
+            </Button>
+          </Box>
+        </Box>
       </Paper>
 
       {/* Error Alert */}
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError("")}>
+        <Alert severity="error" sx={{ mb: 1.5, flexShrink: 0 }} onClose={() => setError("")}>
           {error}
         </Alert>
       )}
 
       {/* Compact Stats Cards */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
+      <Grid container spacing={1.5} sx={{ mb: 1.5, flexShrink: 0 }}>
         <Grid item xs={6} sm={3}>
           <StatsCard
             icon={<Business />}
@@ -540,25 +588,43 @@ function MapPage() {
       </Grid>
 
       {/* Main Content */}
-      <Grid container spacing={2}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" },
+          gap: 1.5,
+          flex: { lg: 1 },
+          minHeight: { lg: 0 },
+        }}
+      >
         {/* Map/Timeline View */}
-        <Grid item xs={12} lg={8}>
-          <Paper elevation={1} sx={{ borderRadius: 2, height: 500 }}>
+        <Box sx={{ height: { lg: "100%" }, minHeight: { lg: 0 }, minWidth: 0 }}>
+          <Paper
+            elevation={0}
+            sx={{
+              ...cardSurfaceSx,
+              height: { xs: 400, lg: "100%" },
+              minHeight: { lg: 0 },
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+          >
             {viewMode === "map" ? (
-              <Box sx={{ height: "100%" }}>
-                <Box sx={{ p: 2, pb: 1 }}>
-                  <Typography variant="h6">Route Map</Typography>
+              <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+                <Box sx={{ px: 2, pt: 1.5, pb: 1 }}>
+                  <Typography {...sectionTitleProps}>Route Map</Typography>
                 </Box>
-                <Box sx={{ height: "calc(100% - 60px)", borderRadius: 1 }}>
+                <Box sx={{ flex: 1, minHeight: 0, px: 2, pb: 2 }}>
                   <VisitMap markers={markers} mapCenter={mapCenter} />
                 </Box>
               </Box>
             ) : (
-              <Box sx={{ height: "100%" }}>
-                <Box sx={{ p: 2, pb: 1 }}>
-                  <Typography variant="h6">Activity Timeline</Typography>
+              <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+                <Box sx={{ px: 2, pt: 1.5, pb: 1 }}>
+                  <Typography {...sectionTitleProps}>Activity Timeline</Typography>
                 </Box>
-                <List sx={{ height: "calc(100% - 60px)", overflow: "auto", p: 1 }}>
+                <List sx={{ flex: 1, minHeight: 0, overflow: "auto", p: 1 }}>
                   {timelineData.map((item, index) => (
                     <TimelineItem
                       key={index}
@@ -580,17 +646,17 @@ function MapPage() {
               </Box>
             )}
           </Paper>
-        </Grid>
+        </Box>
 
         {/* Summary Panel */}
-        <Grid item xs={12} lg={4}>
-          <Stack spacing={2}>
+        <Box sx={{ height: { lg: "100%" }, minHeight: { lg: 0 }, minWidth: 0 }}>
+          <Stack spacing={1.5} sx={{ height: { lg: "100%" }, minHeight: { lg: 0 } }}>
             {/* Attendance Summary */}
             {attendanceData && (
-              <Card elevation={1}>
+              <Card elevation={0} sx={{ ...cardSurfaceSx, flexShrink: 0 }}>
                 <CardHeader
                   title="Attendance"
-                  titleTypographyProps={{ variant: 'h6' }}
+                  titleTypographyProps={sectionTitleProps}
                   avatar={
                     <Avatar sx={{ bgcolor: theme.palette.success.main, width: 32, height: 32 }}>
                       <Schedule fontSize="small" />
@@ -626,10 +692,19 @@ function MapPage() {
             )}
 
             {/* Visit Details */}
-            <Card elevation={1}>
+            <Card
+              elevation={0}
+              sx={{
+                ...cardSurfaceSx,
+                flex: { lg: 1 },
+                minHeight: { lg: 120 },
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
               <CardHeader
                 title="Visits"
-                titleTypographyProps={{ variant: 'h6' }}
+                titleTypographyProps={sectionTitleProps}
                 avatar={
                   <Avatar sx={{ bgcolor: theme.palette.primary.main, width: 32, height: 32 }}>
                     <Business fontSize="small" />
@@ -637,7 +712,7 @@ function MapPage() {
                 }
                 sx={{ pb: 1 }}
               />
-              <List dense sx={{ maxHeight: 200, overflow: "auto" }}>
+              <List dense sx={{ flex: 1, minHeight: 0, maxHeight: { xs: 200, lg: "none" }, overflow: "auto" }}>
                 {visits.map((visit, index) => (
                   <ListItem key={index} sx={{ px: 2, py: 0.5 }}>
                     <ListItemAvatar sx={{ minWidth: 32 }}>
@@ -671,10 +746,10 @@ function MapPage() {
             </Card>
 
             {/* Route Summary */}
-            <Card elevation={1}>
+            <Card elevation={0} sx={{ ...cardSurfaceSx, flexShrink: 0 }}>
               <CardHeader
                 title="Route Summary"
-                titleTypographyProps={{ variant: 'h6' }}
+                titleTypographyProps={sectionTitleProps}
                 avatar={
                   <Avatar sx={{ bgcolor: theme.palette.info.main, width: 32, height: 32 }}>
                     <Route fontSize="small" />
@@ -707,14 +782,14 @@ function MapPage() {
                     label={visits.length > 3 ? "High" : visits.length > 1 ? "Medium" : "Low"}
                     color={visits.length > 3 ? "success" : visits.length > 1 ? "warning" : "error"}
                     size="small"
-                    sx={{ height: 20, fontSize: '0.6rem' }}
+                    sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600 }}
                   />
                 </Box>
               </CardContent>
             </Card>
           </Stack>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
     </Box>
   )
 }

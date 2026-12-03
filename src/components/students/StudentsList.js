@@ -24,6 +24,7 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import BlockIcon from "@mui/icons-material/Block";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { format, eachDayOfInterval, isSunday } from 'date-fns';
+import { ATTENDANCE_ROUTES, AUTH_ROUTES, EMPLOYEE_ROUTES, FEES_ROUTES, HOLIDAY_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 // Helper to normalize any date string to 'YYYY-MM-DD'
 const normalizeDateKey = (val) => {
@@ -168,7 +169,7 @@ const StudentsList = () => {
   const fetchLibraryTransactions = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/students/get_student.php",
+        STUDENTS_ROUTES.GET_STUDENT,
       );
       if (response.data.success) {
         const sorted = response.data.data.sort(
@@ -189,7 +190,7 @@ const StudentsList = () => {
   const fetchEmployeeStatus = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/employee/list_students.php?Tenent_Id=1",
+        `${EMPLOYEE_ROUTES.LIST_STUDENTS}?Tenent_Id=1`,
       );
       if (response.data.success) {
         // Create a map of employee/student IDs to their IsActive status
@@ -363,7 +364,7 @@ const StudentsList = () => {
       const action = currentStatus ? "disable" : "enable";
 
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/employee/disable_employee.php",
+        EMPLOYEE_ROUTES.DISABLE_EMPLOYEE,
         {
           EmpId: student.StudentID,
           action: action,
@@ -414,7 +415,7 @@ const StudentsList = () => {
 
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/fees/variable.php",
+        FEES_ROUTES.VARIABLE,
         {
           student_id: selectedStudent,
           particular,
@@ -503,7 +504,7 @@ const StudentsList = () => {
   const handleRemoveMobileID = async (StudentID) => {
     try {
       const response = await fetch(
-        "https://namami-infotech.com/LIT/src/auth/remove_device.php",
+        AUTH_ROUTES.REMOVE_DEVICE,
         {
           method: "POST",
           headers: {
@@ -626,7 +627,7 @@ const StudentsList = () => {
       let holidaysList = [];
       try {
         const holidayRes = await axios.get(
-          `https://namami-infotech.com/LIT/src/holiday/view_holiday.php?Tenent_Id=${user?.tenent_id || "1"}`,
+          `${HOLIDAY_ROUTES.VIEW_HOLIDAY}?Tenent_Id=${user?.tenent_id || "1"}`,
           { timeout: 10000 }
         );
         if (holidayRes.data?.success && Array.isArray(holidayRes.data.data)) {
@@ -641,7 +642,7 @@ const StudentsList = () => {
       let bulkLoaded = false;
       try {
         const attRes = await axios.get(
-          "https://namami-infotech.com/LIT/src/attendance/get_attendance.php",
+          ATTENDANCE_ROUTES.GET_ATTENDANCE,
           { timeout: 15000 }
         );
         if (
@@ -693,7 +694,7 @@ const StudentsList = () => {
               if (!sid) return;
               try {
                 const res = await axios.get(
-                  "https://namami-infotech.com/LIT/src/attendance/view_attendance.php",
+                  ATTENDANCE_ROUTES.VIEW_ATTENDANCE,
                   { params: { EmpId: sid }, timeout: 8000 }
                 );
                 if (res.data?.success && Array.isArray(res.data.data)) {

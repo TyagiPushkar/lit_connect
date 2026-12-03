@@ -1,15 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Box, TextField, Typography, Button, useMediaQuery, Autocomplete
+  Box, TextField, Typography, Button, Autocomplete, Paper, Grid
 } from '@mui/material';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import axios from 'axios';
 import logo from "../../assets/images (1).png";
 import awardIcon from "../../assets/award.png";
+import { CERTIFICATE_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 function C1() {
-  const isMobile = useMediaQuery('(max-width:600px)');
   const [formData, setFormData] = useState({
     studentId: '',
     name: '',
@@ -22,7 +23,7 @@ function C1() {
 const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    axios.get('https://namami-infotech.com/LIT/src/students/get_student.php')
+    axios.get(STUDENTS_ROUTES.GET_STUDENT)
       .then(response => {
         if (response.data.success) {
           const options = response.data.data.map(student => ({
@@ -65,7 +66,7 @@ const generatePDF = async () => {
 
   try {
     const input = certificateRef.current;
-    const canvas = await html2canvas(input);
+    const canvas = await html2canvas(input, { scale: 2, useCORS: true });
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF('landscape', 'pt', 'a4');
     const width = pdf.internal.pageSize.getWidth();
@@ -81,7 +82,7 @@ const generatePDF = async () => {
     formDataToUpload.append("certificate", pdfBlob, `${formData.name || 'certificate'}.pdf`);
 
     const response = await axios.post(
-      "https://namami-infotech.com/LIT/src/certificate/upload_certificate.php",
+      CERTIFICATE_ROUTES.UPLOAD_CERTIFICATE,
       formDataToUpload,
       { headers: { "Content-Type": "multipart/form-data" } }
     );
@@ -116,36 +117,73 @@ const generatePDF = async () => {
   };
 
   return (
-    <Box sx={{ p: 2 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 4, justifyContent: 'center' }}>
-        <Autocomplete
-          options={studentOptions}
-          sx={{ minWidth: 250 }}
-          onChange={handleStudentSelect}
-          renderInput={(params) => <TextField {...params} label="Select Student" />}
-        />
-        <TextField
-          label="Certificate Title"
-          name="title"
-          value={formData.title}
-          onChange={handleChange}
-        />
-        <TextField
-          label="Position / Appreciation"
-          name="appreciation"
-          value={formData.appreciation}
-          onChange={handleChange}
-        />
-        <Button
-  variant="contained"
-  onClick={generatePDF}
-                  disabled={loading}
-                  style={{backgroundColor: '#8a4f7d',color:"#fff"}}
->
-  {loading ? 'Uploading...' : 'Generate Certificate PDF'}
-</Button>
-
-      </Box>
+    <Box sx={{ pb: 3 }}>
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 1.5, sm: 2 },
+          mb: 2,
+          borderRadius: 2,
+          border: '1px solid #e2e8f0',
+          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.04)',
+          backgroundColor: '#fff',
+        }}
+      >
+        <Typography variant="subtitle1" fontWeight={700} color="#1e293b" sx={{ mb: 1.25 }}>
+          Certificate Details
+        </Typography>
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={12} sm={6} md={3}>
+            <Autocomplete
+              size="small"
+              options={studentOptions}
+              onChange={handleStudentSelect}
+              renderInput={(params) => <TextField {...params} label="Select Student" fullWidth />}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={3}>
+            <TextField
+              size="small"
+              fullWidth
+              label="Certificate Title"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={3}>
+            <TextField
+              size="small"
+              fullWidth
+              label="Position / Appreciation"
+              name="appreciation"
+              value={formData.appreciation}
+              onChange={handleChange}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={3}>
+            <Button
+              variant="contained"
+              fullWidth
+              startIcon={<PictureAsPdfIcon />}
+              onClick={generatePDF}
+              disabled={loading}
+              sx={{
+                height: 40,
+                backgroundColor: '#8a4f7d',
+                '&:hover': { backgroundColor: '#733f67' },
+                color: '#fff',
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: 1.5,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {loading ? 'Uploading...' : 'Generate Certificate PDF'}
+            </Button>
+          </Grid>
+        </Grid>
+      </Paper>
 
       <Box
         ref={certificateRef}

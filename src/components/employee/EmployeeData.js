@@ -27,6 +27,7 @@ import {
 } from "@mui/material";
 import { motion } from "framer-motion";
 import axios from "axios";
+import { ASSETS_ROUTES, ATTENDANCE_ROUTES, EMPLOYEE_ROUTES, LEAVE_ROUTES, SALARY_ROUTES } from "../../routes";
 
 const DashboardData = ({ EmpId }) => {
   const [employeeData, setEmployeeData] = useState(null);
@@ -62,20 +63,20 @@ const DashboardData = ({ EmpId }) => {
           salaryResponse,
         ] = await Promise.all([
           axios.get(
-            `https://namami-infotech.com/LIT/src/employee/view_employee.php?EmpId=${EmpId}`,
+            `${EMPLOYEE_ROUTES.VIEW_EMPLOYEE}?EmpId=${EmpId}`,
           ),
           axios.get(
-            `https://namami-infotech.com/LIT/src/leave/balance_leave.php?empid=${EmpId}`,
+            `${LEAVE_ROUTES.BALANCE_LEAVE}?empid=${EmpId}`,
           ),
           // axios.get(`https://namami-infotech.com/LIT/src/expense/get_expense.php?EmpId=${EmpId}`),
           axios.get(
-            `https://namami-infotech.com/LIT/src/attendance/view_attendance.php?EmpId=${EmpId}`,
+            `${ATTENDANCE_ROUTES.VIEW_ATTENDANCE}?EmpId=${EmpId}`,
           ),
           axios.get(
-            `https://namami-infotech.com/LIT/src/assets/get_issue_asset.php?EmpId=${EmpId}`,
+            `${ASSETS_ROUTES.GET_ISSUE_ASSET}?EmpId=${EmpId}`,
           ),
           axios.get(
-            `https://namami-infotech.com/LIT/src/salary/get_salary.php?EmpId=${EmpId}`,
+            `${SALARY_ROUTES.GET_SALARY}?EmpId=${EmpId}`,
           ),
         ]);
 
@@ -151,7 +152,7 @@ const DashboardData = ({ EmpId }) => {
   const handleAddSalary = async () => {
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/salary/add_salary.php",
+        SALARY_ROUTES.ADD_SALARY,
         {
           EmpId,
           basic: newSalary.basic,
@@ -164,7 +165,7 @@ const DashboardData = ({ EmpId }) => {
       if (response.data.success) {
         alert("Salary added successfully");
         const updatedSalaryResponse = await axios.get(
-          `https://namami-infotech.com/LIT/src/salary/get_salary.php?EmpId=${EmpId}`,
+          `${SALARY_ROUTES.GET_SALARY}?EmpId=${EmpId}`,
         );
         setSalaryDetails(updatedSalaryResponse.data.data);
         setIsDialogOpen(false);

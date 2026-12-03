@@ -8,6 +8,7 @@ import axios from 'axios';
 // import CancelIcon from '@mui/icons-material/Cancel';
 
 import { useAuth } from '../auth/AuthContext';
+import { DEALER_ROUTES, EMPLOYEE_ROUTES } from "../../routes";
 
 function DealerList() {
     const { user } = useAuth();
@@ -28,7 +29,7 @@ function DealerList() {
 
             // Fetch the list of employees for the given Tenent ID
             const employeeResponse = await axios.get(
-                `https://namami-infotech.com/LIT/src/employee/list_employee.php`,
+                EMPLOYEE_ROUTES.LIST_EMPLOYEE,
                 { params: { Tenent_Id: user.tenent_id } }
             );
 
@@ -42,7 +43,7 @@ function DealerList() {
 
             // Fetch dealers data
             const dealerResponse = await axios.get(
-                'https://namami-infotech.com/LIT/src/dealer/get_dealers.php',
+                DEALER_ROUTES.GET_DEALERS,
                 { params: { empId: user.emp_id, role: user.role } }
             );
 

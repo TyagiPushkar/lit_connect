@@ -23,6 +23,7 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import logo from "../../assets/NamamiInfotech.jpeg"
 import { useParams } from "react-router-dom";
+import { SALARY_ROUTES } from "../../routes";
 function EmployeeSalarySlip() {
   const [salarySlip, setSalarySlip] = useState(null);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
@@ -49,7 +50,7 @@ function EmployeeSalarySlip() {
     const fetchSalarySlip = async () => {
       try {
         const response = await axios.get(
-          `https://namami-infotech.com/LIT/src/salary/salary_slip.php?month=${selectedMonth}&year=${selectedYear}&EmpId=${EmpId}`
+          `${SALARY_ROUTES.SALARY_SLIP}?month=${selectedMonth}&year=${selectedYear}&EmpId=${EmpId}`
         );
         setSalarySlip(response.data.data);
       } catch (error) {

@@ -45,6 +45,7 @@ import * as XLSX from "xlsx";
 import { useNavigate } from "react-router-dom";
 import BlockIcon from "@mui/icons-material/Block";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { EMPLOYEE_ROUTES, FEES_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 const FeesPaymentList = () => {
   const navigate = useNavigate();
@@ -133,7 +134,7 @@ const FeesPaymentList = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/students/get_student.php",
+        STUDENTS_ROUTES.GET_STUDENT,
       );
       if (response.data.success) {
         const normalizedData = response.data.data.map((item) => ({
@@ -176,7 +177,7 @@ const FeesPaymentList = () => {
   const fetchEmployeeStatus = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/employee/list_students.php?Tenent_Id=1",
+        `${EMPLOYEE_ROUTES.LIST_STUDENTS}?Tenent_Id=1`,
       );
       if (response.data.success) {
         // Create a map of employee/student IDs to their IsActive status
@@ -312,7 +313,7 @@ const FeesPaymentList = () => {
     try {
       // Initial fetch of all students
       const studentsResponse = await axios.get(
-        "https://namami-infotech.com/LIT/src/students/get_student.php",
+        STUDENTS_ROUTES.GET_STUDENT,
       );
 
       if (!studentsResponse.data.success) {
@@ -406,7 +407,7 @@ const FeesPaymentList = () => {
       const transactionMap = new Map();
       try {
         const transactionsResponse = await axios.get(
-          "https://namami-infotech.com/LIT/src/fees/get_all_transactions.php",
+          FEES_ROUTES.GET_ALL_TRANSACTIONS,
           { timeout: 15000 }
         );
         if (transactionsResponse.data.success && Array.isArray(transactionsResponse.data.data)) {
@@ -559,7 +560,7 @@ const FeesPaymentList = () => {
       let feeStructure = [];
       try {
         const feeResponse = await axios.get(
-          `https://namami-infotech.com/LIT/src/fees/get_student_fee_structure.php?StudentId=${student.StudentID}`,
+          `${FEES_ROUTES.GET_STUDENT_FEE_STRUCTURE}?StudentId=${student.StudentID}`,
           { timeout: 10000 },
         );
         if (feeResponse.data.success && feeResponse.data.data) {

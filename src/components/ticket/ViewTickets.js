@@ -8,6 +8,7 @@ import axios from 'axios';
 import CheckIcon from '@mui/icons-material/Check';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useAuth } from '../auth/AuthContext';
+import { EMPLOYEE_ROUTES, SUPPORT_ROUTES } from "../../routes";
 
 function ViewTickets() {
     const [tickets, setTickets] = useState([]);
@@ -30,10 +31,10 @@ function ViewTickets() {
     const fetchTickets = async () => {
         try {
             const [ticketsResponse, employeesResponse] = await Promise.all([
-                axios.get('https://namami-infotech.com/LIT/src/support/get_ticket.php', {
+                axios.get(SUPPORT_ROUTES.GET_TICKET, {
                     params: { EmpId: user.emp_id, role: user.role },
                 }),
-                axios.get(`https://namami-infotech.com/LIT/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`),
+                axios.get(`${EMPLOYEE_ROUTES.LIST_EMPLOYEE}?Tenent_Id=${user.tenent_id}`),
             ]);
 
             if (employeesResponse.data.success) {
@@ -86,7 +87,7 @@ function ViewTickets() {
 
     const handleStatusChange = async (id, status) => {
         try {
-            const response = await axios.post('https://namami-infotech.com/LIT/src/support/update_status.php', {
+            const response = await axios.post(SUPPORT_ROUTES.UPDATE_STATUS, {
                 id,
                 status,
             });

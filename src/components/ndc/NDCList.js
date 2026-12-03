@@ -41,6 +41,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import axios from "axios";
 import * as XLSX from "xlsx";
 import { useAuth } from "../auth/AuthContext";
+import { EMPLOYEE_ROUTES, NDC_ROUTES } from "../../routes";
 
 const NDCList = () => {
   const { user } = useAuth();
@@ -165,7 +166,7 @@ const NDCList = () => {
   const fetchEmployeeStatus = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/employee/list_students.php?Tenent_Id=1",
+        `${EMPLOYEE_ROUTES.LIST_STUDENTS}?Tenent_Id=1`,
       );
       if (response.data && response.data.success && Array.isArray(response.data.data)) {
         const statusMap = {};
@@ -214,7 +215,7 @@ const NDCList = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/ndc/get_dues.php",
+        NDC_ROUTES.GET_DUES,
       );
       if (response.data.success) {
         setStudents(response.data.data);
@@ -400,7 +401,7 @@ const NDCList = () => {
         };
 
         const response = await axios.post(
-          "https://namami-infotech.com/LIT/src/ndc/admin_approve.php",
+          NDC_ROUTES.ADMIN_APPROVE,
           payload,
         );
 
@@ -432,7 +433,7 @@ const NDCList = () => {
     setAdminApprovalLoading(true);
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/ndc/get_admin_approve.php?student_id=${student.StudentID}`,
+        `${NDC_ROUTES.GET_ADMIN_APPROVE}?student_id=${student.StudentID}`,
       );
       if (response.data.success) {
         setAdminApprovalList(response.data.data);
@@ -458,7 +459,7 @@ const NDCList = () => {
     setIssueFormLoading(true);
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/ndc/get_exam_form.php?student_id=${student.StudentID}`,
+        `${NDC_ROUTES.GET_EXAM_FORM}?student_id=${student.StudentID}`,
       );
       if (response.data.success) {
         setExistingExamForms(response.data.data);
@@ -495,7 +496,7 @@ const NDCList = () => {
       };
 
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/ndc/issue_exam_form.php",
+        NDC_ROUTES.ISSUE_EXAM_FORM,
         payload,
       );
 

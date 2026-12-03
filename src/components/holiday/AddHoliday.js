@@ -14,6 +14,7 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import axios from "axios";
 import { useAuth } from "../auth/AuthContext";
+import { HOLIDAY_ROUTES } from "../../routes";
 
 const courseOptions = ["BCA", "BSc. CS(H)", "BSc. ITM(H)", "BSc. DS"];
 const semesterOptions = ["1", "2", "3", "4", "5", "6"];
@@ -49,7 +50,7 @@ function AddHoliday({ open, onClose, onHolidayAdded }) {
       };
 
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/holiday/add_holiday.php",
+        HOLIDAY_ROUTES.ADD_HOLIDAY,
         payload,
       );
 

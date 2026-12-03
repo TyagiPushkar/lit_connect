@@ -19,28 +19,37 @@ function Certificate() {
         <Sidebar />
       </Box>
 
-      <Box component="main" sx={{ flexGrow: 1, p: 0 }}>
+      <Box component="main" className="scrollable-y" sx={{ flexGrow: 1, p: 0, height: '100vh', overflowY: 'auto', bgcolor: '#f8fafc' }}>
         <Navbar />
-        <Box sx={{ mt: 1, p: 1 }}>
+        <Box sx={{ mt: 0, p: 1 }}>
           {/* Centered & Styled Toggle Buttons */}
           <Box
             sx={{
               display: 'flex',
               justifyContent: 'center',
-              mb: 0,
-              borderRadius: 2,
-              p: 1,
+              mb: 1,
             }}
           >
-            <ButtonGroup variant="contained">
+            <ButtonGroup
+              variant="outlined"
+              sx={{
+                bgcolor: '#fff',
+                borderRadius: 2,
+                boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
+                overflow: 'hidden',
+              }}
+            >
               <Button
                 sx={{
-                  backgroundColor: viewMode === 'issued' ? '#CC7A00' : 'transparent',
+                  px: 3,
+                  py: 0.8,
+                  borderColor: '#CC7A00',
+                  backgroundColor: viewMode === 'issued' ? '#CC7A00' : '#fff',
                   color: viewMode === 'issued' ? '#fff' : '#CC7A00',
-                  fontWeight: 'bold',
+                  fontWeight: 700,
                   '&:hover': {
-                    backgroundColor: '#fff',
-                    color: '#CC7A00',
+                    borderColor: '#CC7A00',
+                    backgroundColor: viewMode === 'issued' ? '#b86a00' : 'rgba(204, 122, 0, 0.08)',
                   },
                 }}
                 onClick={() => setViewMode('issued')}
@@ -49,12 +58,15 @@ function Certificate() {
               </Button>
               <Button
                 sx={{
-                  backgroundColor: viewMode === 'generate' ? '#CC7A00' : 'transparent',
+                  px: 3,
+                  py: 0.8,
+                  borderColor: '#CC7A00',
+                  backgroundColor: viewMode === 'generate' ? '#CC7A00' : '#fff',
                   color: viewMode === 'generate' ? '#fff' : '#CC7A00',
-                  fontWeight: 'bold',
+                  fontWeight: 700,
                   '&:hover': {
-                    backgroundColor: '#fff',
-                    color: '#CC7A00',
+                    borderColor: '#CC7A00',
+                    backgroundColor: viewMode === 'generate' ? '#b86a00' : 'rgba(204, 122, 0, 0.08)',
                   },
                 }}
                 onClick={() => setViewMode('generate')}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Button,
   TextField,
@@ -24,8 +24,7 @@ import logo from "../assets/images (1).png";
 import banner from "../assets/about-image.png";
 import playstore from "../assets/playstore.png";
 import appstore from "../assets/appstore.png";
-
-const API_URL = "https://namami-infotech.com/LIT/src/auth";
+import AUTH_ROUTES from "../routes/authRoutes";
 
 export default function LoginPage() {
   const [empId, setEmpId] = useState("");
@@ -38,10 +37,16 @@ export default function LoginPage() {
   const [forgotPasswordSuccess, setForgotPasswordSuccess] = useState("");
   const [openDialog, setOpenDialog] = useState(false);
 
-  const { login } = useAuth();
+  const { login, user, accessToken, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md")); // Check if the screen is mobile
+
+  useEffect(() => {
+    if (!authLoading && user && accessToken) {
+      navigate("/attendance", { replace: true });
+    }
+  }, [authLoading, user, accessToken, navigate]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -49,13 +54,17 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const response = await axios.post(`${API_URL}/web_login.php`, {
-        EmpId: empId,
-        password: password,
-      });
+      const response = await axios.post(
+        AUTH_ROUTES.WEB_LOGIN,
+        {
+          EmpId: empId,
+          password: password,
+        },
+        { withCredentials: true }
+      );
 
       if (response.data.success) {
-        login(response.data.data);
+        login(response.data.data, response.data);
         setTimeout(() => {
           navigate("/attendance");
         }, 1000);
@@ -77,7 +86,7 @@ export default function LoginPage() {
     setForgotPasswordSuccess("");
 
     try {
-      const response = await axios.post(`${API_URL}/forget_password.php`, {
+      const response = await axios.post(AUTH_ROUTES.FORGOT_PASSWORD, {
         email: forgotEmail,
       });
 

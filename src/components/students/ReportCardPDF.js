@@ -20,6 +20,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import AttendanceSummary from "./AttendanceSummary";
 import PrePlacementTraining from "../report/PrePlacementTraining";
 import SkillsGrade from "../report/SkillsGrade";
+import { MENU_ROUTES, REPORT_ROUTES, STUDENTS_ROUTES } from "../../routes";
 // import PTMAttendancePDF from "../report/PTMAttendancePDF";
 
 const fetchJSON = async (url) => {
@@ -64,7 +65,7 @@ export default function ReportCardPDF({ studentId, sem, year }) {
     isLoading: studentLoading,
   } = useSWR(
     studentId
-      ? `https://namami-infotech.com/LIT/src/students/get_student_id.php?StudentId=${studentId}`
+      ? `${STUDENTS_ROUTES.GET_STUDENT_ID}?StudentId=${studentId}`
       : null,
     fetchStudent,
   );
@@ -80,7 +81,7 @@ export default function ReportCardPDF({ studentId, sem, year }) {
 
   const { data: assignment, isLoading: assignmentLoading } = useSWR(
     studCode && course && semester
-      ? `https://namami-infotech.com/LIT/src/report/assignment_report.php?StudId=${encodeURIComponent(
+      ? `${REPORT_ROUTES.ASSIGNMENT_REPORT}?StudId=${encodeURIComponent(
           studCode,
         )}&Course=${encodeURIComponent(course)}&Semester=${encodeURIComponent(semester)}`
       : null,
@@ -92,7 +93,7 @@ export default function ReportCardPDF({ studentId, sem, year }) {
 
   const { data: internal, isLoading: internalLoading } = useSWR(
     studCode && course && semester
-      ? `https://namami-infotech.com/LIT/src/report/internal_exam_report.php?StudId=${encodeURIComponent(
+      ? `${REPORT_ROUTES.INTERNAL_EXAM_REPORT}?StudId=${encodeURIComponent(
           studCode,
         )}&Course=${encodeURIComponent(course)}&Sem=${encodeURIComponent(semester)}`
       : null,
@@ -101,7 +102,7 @@ export default function ReportCardPDF({ studentId, sem, year }) {
 
   const { data: semesterExam, isLoading: semesterExamLoading } = useSWR(
     studCode && course && semester
-      ? `https://namami-infotech.com/LIT/src/report/semester_exam_report.php?StudId=${encodeURIComponent(
+      ? `${REPORT_ROUTES.SEMESTER_EXAM_REPORT}?StudId=${encodeURIComponent(
           studCode,
         )}&Course=${encodeURIComponent(course)}&Sem=${encodeURIComponent(semester)}`
       : null,
@@ -111,7 +112,7 @@ export default function ReportCardPDF({ studentId, sem, year }) {
   console.log(semesterExam,"semesterExamsemesterExamsemesterExam")
   const { data: vst, isLoading: vstLoading } = useSWR(
     studCode && course && semester
-      ? `https://namami-infotech.com/LIT/src/report/vst_exam_report.php?StudId=${encodeURIComponent(
+      ? `${REPORT_ROUTES.VST_EXAM_REPORT}?StudId=${encodeURIComponent(
           studCode,
         )}&Course=${encodeURIComponent(course)}&Sem=${encodeURIComponent(semester)}`
       : null,
@@ -120,7 +121,7 @@ export default function ReportCardPDF({ studentId, sem, year }) {
 
   const { data: subjectsList } = useSWR(
     course && semester
-      ? `https://namami-infotech.com/LIT/src/menu/subjects.php?Course=${encodeURIComponent(course)}&Sem=${encodeURIComponent(semester)}`
+      ? `${MENU_ROUTES.SUBJECTS}?Course=${encodeURIComponent(course)}&Sem=${encodeURIComponent(semester)}`
       : null,
     fetchReportArray,
   );
@@ -143,7 +144,7 @@ export default function ReportCardPDF({ studentId, sem, year }) {
     async ([, id, crs, sem]) => {
       const urls = ctKeys.map(
         (cat) =>
-          `https://namami-infotech.com/LIT/src/report/class_test_report.php?StudId=${encodeURIComponent(
+          `${REPORT_ROUTES.CLASS_TEST_REPORT}?StudId=${encodeURIComponent(
             id,
           )}&Course=${encodeURIComponent(crs)}&Sem=${encodeURIComponent(sem)}&Category=${encodeURIComponent(cat)}`,
       );
@@ -162,7 +163,7 @@ export default function ReportCardPDF({ studentId, sem, year }) {
     async ([, id, crs, sem]) => {
       const urls = cbtKeys.map(
         (cat) =>
-          `https://namami-infotech.com/LIT/src/report/cbt_report.php?StudId=${encodeURIComponent(
+          `${REPORT_ROUTES.CBT_REPORT}?StudId=${encodeURIComponent(
             id,
           )}&Course=${encodeURIComponent(crs)}&Sem=${encodeURIComponent(sem)}&Category=${encodeURIComponent(cat)}`,
       );

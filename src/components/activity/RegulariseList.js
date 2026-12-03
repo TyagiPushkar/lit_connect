@@ -59,6 +59,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { format, parseISO, isValid } from 'date-fns';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
+import { ATTENDANCE_ROUTES, EMPLOYEE_ROUTES } from "../../routes";
 
 // Enhanced Compact Stats Card Component
 const StatsCard = ({ icon, title, value, color, subtitle, trend }) => {
@@ -357,7 +358,7 @@ const RegulariseList = () => {
     const fetchEmployees = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/LIT/src/employee/list_employee.php",
+          EMPLOYEE_ROUTES.LIST_EMPLOYEE,
           {
             params: { Tenent_Id: user.tenent_id },
           },
@@ -394,7 +395,7 @@ const RegulariseList = () => {
     try {
       setLoading(true);
       const params = { role: user.role, EmpId: user.emp_id };
-      const response = await axios.get('https://namami-infotech.com/LIT/src/attendance/get_regularise.php', { params });
+      const response = await axios.get(ATTENDANCE_ROUTES.GET_REGULARISE, { params });
       
       if (response.data.success) {
         const filteredRegularisations = response.data.data.filter((reg) =>
@@ -435,7 +436,7 @@ const RegulariseList = () => {
       const updateDate = new Date().toISOString().split('T')[0];
       const updatedBy = user.emp_id;
 
-      const response = await axios.post('https://namami-infotech.com/LIT/src/attendance/update_regularise.php', {
+      const response = await axios.post(ATTENDANCE_ROUTES.UPDATE_REGULARISE, {
         RegID: selectedReg.RegID,
         Status: newStatus,
         UpdateDate: updateDate,

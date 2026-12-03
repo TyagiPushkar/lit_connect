@@ -3,12 +3,13 @@ import {
   Box, Table, TableHead, TableRow, TableCell, TableBody, Button, Typography, Paper
 } from '@mui/material';
 import axios from 'axios';
+import { CERTIFICATE_ROUTES } from "../../routes";
 
 function CertificateListView() {
   const [certificates, setCertificates] = useState([]);
 
   useEffect(() => {
-    axios.get('https://namami-infotech.com/LIT/src/certificate/certificate_list.php')
+    axios.get(CERTIFICATE_ROUTES.CERTIFICATE_LIST)
       .then(response => {
         if (response.data.success) {
           setCertificates(response.data.data);

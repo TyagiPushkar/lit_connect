@@ -25,6 +25,7 @@ import axios from "axios";
 import DownloadIcon from "@mui/icons-material/Download";
 import SummarizeIcon from "@mui/icons-material/Summarize";
 import * as XLSX from "xlsx";
+import { FEES_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 // Helper function to perform Axios requests with retries and exponential backoff
 const axiosGetWithRetry = async (url, options = {}, retries = 3, backoff = 1000) => {
@@ -114,7 +115,7 @@ const FeesSummaryOptimized = () => {
 
       // Step 1: Get all students
       const studentsResponse = await axios.get(
-        "https://namami-infotech.com/LIT/src/students/get_student.php",
+        STUDENTS_ROUTES.GET_STUDENT,
       );
 
       console.log(studentsResponse, "studentsResponse");
@@ -132,7 +133,7 @@ const FeesSummaryOptimized = () => {
       const transactionMap = new Map();
       try {
         const transactionsResponse = await axiosGetWithRetry(
-          "https://namami-infotech.com/LIT/src/fees/get_all_transactions.php",
+          FEES_ROUTES.GET_ALL_TRANSACTIONS,
           { timeout: 25000 },
           3,
           1000
@@ -247,7 +248,7 @@ const FeesSummaryOptimized = () => {
     try {
       // Get fee structure with timeout and retries
       const feeResponse = await axiosGetWithRetry(
-        `https://namami-infotech.com/LIT/src/fees/get_student_fee_structure.php?StudentId=${student.StudentID}`,
+        `${FEES_ROUTES.GET_STUDENT_FEE_STRUCTURE}?StudentId=${student.StudentID}`,
         { timeout: 10000 },
         1, // Retry only once to prevent connection queue buildup
         1500

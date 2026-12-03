@@ -19,6 +19,7 @@ import axios from 'axios';
 import CheckIcon from '@mui/icons-material/Check';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useAuth } from '../auth/AuthContext';
+import { EMPLOYEE_ROUTES, EXPENSE_ROUTES } from "../../routes";
 
 function ViewExpense() {
     const { user } = useAuth();
@@ -40,7 +41,7 @@ function ViewExpense() {
     useEffect(() => {
     const fetchEmployeeData = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/LIT/src/employee/list_employee.php', {
+            const response = await axios.get(EMPLOYEE_ROUTES.LIST_EMPLOYEE, {
                 params: { Tenent_Id: user.tenent_id }
             });
 
@@ -71,7 +72,7 @@ useEffect(() => {
                 return;
             }
 
-            const response = await axios.get('https://namami-infotech.com/LIT/src/expense/get_expense.php', {
+            const response = await axios.get(EXPENSE_ROUTES.GET_EXPENSE, {
                 params: { EmpId: user.emp_id, role: user.role }
             });
 
@@ -139,7 +140,7 @@ useEffect(() => {
 
     const handleStatusChange = async (detailId, status) => {
         try {
-            const response = await axios.post('https://namami-infotech.com/LIT/src/expense/update_expense.php', {
+            const response = await axios.post(EXPENSE_ROUTES.UPDATE_EXPENSE, {
                 detailId,
                 status,
                 role: user.role

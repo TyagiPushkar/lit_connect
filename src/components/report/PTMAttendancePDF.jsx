@@ -11,6 +11,7 @@ import {
     TableRow,
     Typography,
 } from "@mui/material";
+import { PTM_ROUTES } from "../../routes";
 
 const fetchJSON = async (url) => {
     const res = await fetch(url, { cache: "no-store" });
@@ -51,7 +52,7 @@ const formatPtmDate = (value) => {
 export default function PTMAttendancePDF({ studentId, semester }) {
     const { data: ptmRecords = [], isLoading } = useSWR(
         studentId
-            ? `https://namami-infotech.com/LIT/src/Ptm/fetch_ptm.php?StudentId=${encodeURIComponent(
+            ? `${PTM_ROUTES.FETCH_PTM}?StudentId=${encodeURIComponent(
                 studentId
             )}`
             : null,

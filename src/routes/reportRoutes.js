@@ -1,0 +1,37 @@
+import { buildUrl } from "./config";
+
+const REPORT_ROUTES = {
+  ADD_ASSIGNMENT_REPORT: buildUrl("report/add_assignment_report.php"),
+  ADD_CBT_MARKS: buildUrl("report/add_cbt_marks.php"),
+  ADD_CLASS_TEST_MARKS: buildUrl("report/add_class_test_marks.php"),
+  ADD_INTERNAL_EXAM_MARKS: buildUrl("report/add_internal_exam_marks.php"),
+  ADD_PPT_MARKS_PREV: buildUrl("report/add_ppt_marks_prev.php"),
+  ADD_SEMESTER_EXAM_MARKS: buildUrl("report/add_semester_exam_marks.php"),
+  ADD_SKILLS_GRADE: buildUrl("report/add_skills_grade.php"),
+  ADD_VST_EXAM_MARKS: buildUrl("report/add_vst_exam_marks.php"),
+  ASSIGNMENT_REPORT: buildUrl("report/assignment_report.php"),
+  CBT_REPORT: buildUrl("report/cbt_report.php"),
+  CLASS_TEST_REPORT: buildUrl("report/class_test_report.php"),
+  EDIT_CBT: buildUrl("report/edit_cbt.php"),
+  EDIT_CLASS_TEST: buildUrl("report/edit_class_test.php"),
+  EDIT_INTERNAL: buildUrl("report/edit_internal.php"),
+  EDIT_PPT_MARKS: buildUrl("report/edit_ppt_marks.php"),
+  EDIT_SEMESTER_EXAM: buildUrl("report/edit_semester_exam.php"),
+  EDIT_SKILLS_GRADE: buildUrl("report/edit_skills_grade.php"),
+  EDIT_VST: buildUrl("report/edit_vst.php"),
+  INTERNAL_EXAM_REPORT: buildUrl("report/internal_exam_report.php"),
+  LIST_ASSIGNMENT: buildUrl("report/list_assignment.php"),
+  LIST_CBT_EXAM: buildUrl("report/list_cbt_exam.php"),
+  LIST_CLASS_TEST: buildUrl("report/list_class_test.php"),
+  LIST_INTERNAL_EXAM: buildUrl("report/list_internal_exam.php"),
+  LIST_PPT_EXAM: buildUrl("report/list_ppt_exam.php"),
+  LIST_SEMESTER_EXAM: buildUrl("report/list_semester_exam.php"),
+  LIST_SKILLS_GRADE: buildUrl("report/list_skills_grade.php"),
+  LIST_VST_EXAM: buildUrl("report/list_vst_exam.php"),
+  PPT_EXAM_REPORT: buildUrl("report/ppt_exam_report.php"),
+  SEMESTER_EXAM_REPORT: buildUrl("report/semester_exam_report.php"),
+  SKILL_EXAM_REPORT: buildUrl("report/skill_exam_report.php"),
+  VST_EXAM_REPORT: buildUrl("report/vst_exam_report.php"),
+};
+
+export default REPORT_ROUTES;

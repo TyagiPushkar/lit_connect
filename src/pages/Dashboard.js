@@ -15,14 +15,16 @@ function Dashboard() {
                 <Sidebar />
             </Box>
            
-            <Box component="main" sx={{ flexGrow: 1, p: 0 }}>
+            <Box
+                component="main"
+                className="scrollable-y"
+                sx={{ flexGrow: 1, p: 0, minWidth: 0, height: '100vh', overflowY: 'auto' }}
+            >
                 <Navbar />
-                <Container maxWidth="xl" sx={{bgcolor:"#f5f5f5"}}>
-                    
-                            <Box sx={{ mt: 0 }}>
-                                <DashboardData />
-                            </Box>
-                      
+                <Container maxWidth="xl" disableGutters sx={{ bgcolor: "#EFF6FF", px: { xs: 0.5, sm: 1 } }}>
+                    <Box sx={{ mt: 0 }}>
+                        <DashboardData />
+                    </Box>
                 </Container>
             </Box>
         </Box>

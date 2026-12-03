@@ -16,8 +16,10 @@ function VisitMap({ markers, mapCenter }) {
   const mapRef = useRef(null);
 
   const mapContainerStyle = {
-    height: "400px",
-    width: "90%",
+    height: "100%",
+    minHeight: "260px",
+    width: "100%",
+    borderRadius: "8px",
   };
 
   useEffect(() => {
@@ -93,7 +95,7 @@ function VisitMap({ markers, mapCenter }) {
         console.error("Error fetching directions:", err);
       }
     } else {
-      setError("At least two markers are required to calculate directions");
+      setError(null);
     }
   };
 

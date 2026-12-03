@@ -3,6 +3,7 @@ import { TextField, Button, Checkbox, FormControlLabel, Typography, MenuItem, Se
 import axios from 'axios';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import { MENU_ROUTES } from "../../routes";
 const AddCheckpointForm = () => {
     const [formData, setFormData] = useState({
         Description: '',
@@ -27,7 +28,7 @@ const AddCheckpointForm = () => {
     useEffect(() => {
         // Fetch type data on component load
         axios
-            .get('https://namami-infotech.com/LIT/src/menu/get_types.php')
+            .get(MENU_ROUTES.GET_TYPES)
             .then((response) => {
                 if (response.data.success) {
                     setTypes(response.data.data);
@@ -73,7 +74,7 @@ const AddCheckpointForm = () => {
             const optionsString = formData.Options.join(', ');
 
             // Submit formData with the options as a string
-            const response = await axios.post('https://namami-infotech.com/LIT/src/menu/add_checkpoints.php', {
+            const response = await axios.post(MENU_ROUTES.ADD_CHECKPOINTS, {
                 ...formData,
                 Options: optionsString, // Submit options as a comma-separated string
             });

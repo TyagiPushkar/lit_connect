@@ -3,6 +3,7 @@ import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper
 import axios from 'axios';
 import AddNotification from './AddNotification';
 import { useAuth } from '../auth/AuthContext';
+import { NOTIFICATION_ROUTES } from "../../routes";
 function ViewNotifications() {
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -11,7 +12,7 @@ function ViewNotifications() {
     const { user } = useAuth()
     const fetchNotifications = async () => {
         try {
-            const response = await axios.get(`https://namami-infotech.com/LIT/src/notification/get_notification.php?Tenent_Id=${user.tenent_id}`);
+            const response = await axios.get(`${NOTIFICATION_ROUTES.GET_NOTIFICATION}?Tenent_Id=${user.tenent_id}`);
             setNotifications(response.data.notifications);
         } catch (err) {
             setError('Failed to fetch notifications');

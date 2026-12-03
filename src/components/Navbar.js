@@ -32,6 +32,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 import HRSmileLogo from '../assets/HRSmileLogo.jpeg';
 import axios from 'axios';
+import { AUTH_ROUTES } from "../routes";
 
 function Navbar() {
     const [anchorEl, setAnchorEl] = useState(null);
@@ -65,7 +66,7 @@ function Navbar() {
         setChangePasswordSuccess("");
         try {
             const response = await axios.post(
-                "https://namami-infotech.com/LIT/src/auth/change_password.php",
+                AUTH_ROUTES.CHANGE_PASSWORD,
                 {
                     EmpId: user?.emp_id,
                     currentPassword,
@@ -99,7 +100,7 @@ function Navbar() {
     const handleMenu = (event) => setAnchorEl(event.currentTarget);
     const handleClose = () => setAnchorEl(null);
     const handleProfile = () => { setAnchorEl(null); navigate("/profile"); };
-    const handleLogout = () => { logout(); navigate('/'); };
+    const handleLogout = async () => { await logout(); navigate('/'); };
     const handleDrawerToggle = () => setMobileOpen(!mobileOpen);
 
     const drawer = (

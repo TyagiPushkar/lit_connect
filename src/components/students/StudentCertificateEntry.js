@@ -19,6 +19,7 @@ import {
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import logo from "../../assets/images (1).png";
+import { STUDENTS_ROUTES } from "../../routes";
 
 const StudentCertificateEntry = () => {
   const { studentId } = useParams();
@@ -47,7 +48,7 @@ const StudentCertificateEntry = () => {
 
   const fetchStudent = async () => {
     const res = await axios.get(
-      "https://namami-infotech.com/LIT/src/students/get_student.php",
+      STUDENTS_ROUTES.GET_STUDENT,
     );
     const found = res.data.data.find(
       (s) => String(s.StudentID) === String(studentId),
@@ -57,7 +58,7 @@ const StudentCertificateEntry = () => {
 
   const fetchCertificates = async () => {
     const res = await axios.get(
-      `https://namami-infotech.com/LIT/src/students/get_student_certificate.php?StudentId=${studentId}`,
+      `${STUDENTS_ROUTES.GET_STUDENT_CERTIFICATE}?StudentId=${studentId}`,
     );
 
     const processed = res.data.data.map((c) => {
@@ -73,7 +74,7 @@ const StudentCertificateEntry = () => {
 
   const handleAction = async (certificateId, action) => {
     await axios.post(
-      "https://namami-infotech.com/LIT/src/students/student_certificate.php",
+      STUDENTS_ROUTES.STUDENT_CERTIFICATE,
       {
         StudentId: studentId,
         CertificateId: certificateId,

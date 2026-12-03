@@ -43,6 +43,7 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import DownloadIcon from "@mui/icons-material/Download";
 import BlockIcon from "@mui/icons-material/Block";
 import Papa from "papaparse";
+import { AUTH_ROUTES, EMPLOYEE_ROUTES } from "../../routes";
 
 function EmployeeList() {
   const { user } = useAuth();
@@ -99,7 +100,7 @@ function EmployeeList() {
     try {
       setLoading(true);
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
+        `${EMPLOYEE_ROUTES.LIST_EMPLOYEE}?Tenent_Id=${user.tenent_id}`,
       );
       console.log("Employees response:", response.data);
       if (response.data.success) {
@@ -148,7 +149,7 @@ function EmployeeList() {
   const fetchOffices = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/employee/get_office.php",
+        EMPLOYEE_ROUTES.GET_OFFICE,
       );
       // console.log("Offices response:", response.data);
       if (response.data.success) {
@@ -352,8 +353,8 @@ function EmployeeList() {
 
     const url =
       formMode === "add"
-        ? "https://namami-infotech.com/LIT/src/employee/add_employee.php"
-        : "https://namami-infotech.com/LIT/src/employee/edit_employee.php";
+        ? EMPLOYEE_ROUTES.ADD_EMPLOYEE
+        : EMPLOYEE_ROUTES.EDIT_EMPLOYEE;
 
     try {
       const response = await axios.post(url, formattedFormData);
@@ -451,7 +452,7 @@ function EmployeeList() {
       const action = isActive ? "disable" : "enable";
 
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/employee/disable_employee.php",
+        EMPLOYEE_ROUTES.DISABLE_EMPLOYEE,
         {
           EmpId: employee.EmpId,
           action: action,
@@ -529,7 +530,7 @@ function EmployeeList() {
   const handleRemoveMobileID = async (EmpId) => {
     try {
       const response = await fetch(
-        "https://namami-infotech.com/LIT/src/auth/remove_device.php",
+        AUTH_ROUTES.REMOVE_DEVICE,
         {
           method: "POST",
           headers: {

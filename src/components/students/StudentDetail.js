@@ -22,6 +22,7 @@ import { useAuth } from "../auth/AuthContext";
 import AttendanceSummary from "./AttendanceSummary";
 import ReportCardPDF from "./ReportCardPDF";
 import PTMAttendance from "./PTMAttendance";
+import { STUDENTS_ROUTES } from "../../routes";
 
 function StudentDetail() {
   const { user } = useAuth();
@@ -43,7 +44,7 @@ function StudentDetail() {
     const fetchStudent = async () => {
       try {
         const res = await fetch(
-          `https://namami-infotech.com/LIT/src/students/get_student_id.php?StudentId=${studentId}`,
+          `${STUDENTS_ROUTES.GET_STUDENT_ID}?StudentId=${studentId}`,
         );
         const json = await res.json();
         if (json.success && json.data) {
@@ -69,7 +70,7 @@ function StudentDetail() {
   const handleSave = async () => {
     try {
       const response = await fetch(
-        `https://namami-infotech.com/LIT/src/students/edit_student.php`,
+        STUDENTS_ROUTES.EDIT_STUDENT,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

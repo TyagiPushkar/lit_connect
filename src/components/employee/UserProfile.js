@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import { useAuth } from "../auth/AuthContext"; // Assuming you have an AuthContext
 import axios from "axios";
+import { AUTH_ROUTES } from "../../routes";
 // import DashboardData from '../dashboard/DashboardData';
 
 const UserProfile = () => {
@@ -50,7 +51,7 @@ const UserProfile = () => {
     setSuccess("");
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/auth/change_password.php",
+        AUTH_ROUTES.CHANGE_PASSWORD,
         {
           EmpId: user?.emp_id,
           currentPassword,

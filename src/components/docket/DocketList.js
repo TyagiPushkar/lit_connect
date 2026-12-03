@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography, CircularProgress, TablePagination } from '@mui/material';
 import axios from 'axios';
+import { MENU_ROUTES } from "../../routes";
 
 function DocketList() {
     const [menu, setMenu] = useState(null);
@@ -16,15 +17,15 @@ function DocketList() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const menuResponse = await axios.get(`https://namami-infotech.com/LIT/src/menu/get_menu.php`);
+                const menuResponse = await axios.get(MENU_ROUTES.GET_MENU);
                 const menuData = menuResponse.data.data[1];
                 setMenu(menuData);
 
-                const checkpointsResponse = await axios.get(`https://namami-infotech.com/LIT/src/menu/get_checkpoints.php`);
+                const checkpointsResponse = await axios.get(MENU_ROUTES.GET_CHECKPOINTS);
                 const filteredCheckpoints = checkpointsResponse.data.data.filter(cp => menuData.CheckpointId.split(',').includes(cp.CheckpointId.toString()));
                 setCheckpoints(filteredCheckpoints);
 
-                const transactionResponse = await axios.get(`https://namami-infotech.com/LIT/src/menu/get_transaction.php?menuId=${menuData.MenuId}`);
+                const transactionResponse = await axios.get(`${MENU_ROUTES.GET_TRANSACTION}?menuId=${menuData.MenuId}`);
                 setTransactions(transactionResponse.data.data);
             } catch (err) {
                 setError('Failed to fetch data');

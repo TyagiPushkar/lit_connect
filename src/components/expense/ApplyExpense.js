@@ -4,6 +4,7 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
+import { EXPENSE_ROUTES } from "../../routes";
 
 function ApplyExpense({ open, onClose, onExpenseApplied }) {
     const { user } = useAuth();
@@ -48,7 +49,7 @@ function ApplyExpense({ open, onClose, onExpenseApplied }) {
             const payload = {
                 expenses: expenseEntries
             };
-            const response = await axios.post('https://namami-infotech.com/LIT/src/expense/apply_expense.php', payload);
+            const response = await axios.post(EXPENSE_ROUTES.APPLY_EXPENSE, payload);
             if (response.data.success) {
                 onExpenseApplied();
                 onClose();

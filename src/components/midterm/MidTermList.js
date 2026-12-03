@@ -42,6 +42,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import * as XLSX from "xlsx";
+import { MIDTERM_ROUTES } from "../../routes";
 
 const MidTermList = () => {
   const [transactions, setTransactions] = useState([]);
@@ -85,7 +86,7 @@ const MidTermList = () => {
   const fetchMidTermTransactions = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/midterm/get_mid_term.php",
+        MIDTERM_ROUTES.GET_MID_TERM,
       );
       if (response.data.success) {
         setTransactions(response.data.data);
@@ -254,7 +255,7 @@ const MidTermList = () => {
 
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/midterm/upload_mid_term.php",
+        MIDTERM_ROUTES.UPLOAD_MID_TERM,
         formData,
         {
           headers: {
@@ -362,7 +363,7 @@ const MidTermList = () => {
       <Box sx={{ pt: 0 }}>
         <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
           <Grid item xs={12} md={3}>
-            <h2>Mid Term List</h2>
+            <h2 style={{ color: "#CC7A00" }}>Mid Term List</h2>
           </Grid>
           <Grid item xs={12} md={9}>
             <Grid

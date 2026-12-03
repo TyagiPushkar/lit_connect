@@ -14,11 +14,14 @@ import DownloadIcon from '@mui/icons-material/Download';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
 import ListSemesterExam from './ListSemesterExam';
+import { REPORT_ROUTES } from "../../routes";
+import { useReportOptions } from "./useReportOptions";
 
 function SemesterExam() {
     const [course, setCourse] = useState('');
     const [sem, setSem] = useState('');
     const [file, setFile] = useState(null);
+    const { courses, semesters } = useReportOptions(course);
 
     const handleDownloadSample = () => {
         const sampleData = [
@@ -53,7 +56,7 @@ function SemesterExam() {
         formData.append('file', file);
 
         try {
-            const res = await fetch('https://namami-infotech.com/LIT/src/report/add_semester_exam_marks.php', {
+            const res = await fetch(REPORT_ROUTES.ADD_SEMESTER_EXAM_MARKS, {
                 method: 'POST',
                 body: formData,
             });
@@ -96,13 +99,22 @@ function SemesterExam() {
                         <Select
                             value={course}
                             label="Course"
-                            onChange={(e) => setCourse(e.target.value)}
+                            onChange={(e) => {
+                                setCourse(e.target.value);
+                                setSem('');
+                            }}
                         >
+<<<<<<< HEAD
                             <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                             <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                             <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                             <MenuItem value="BCA">BCA</MenuItem>
                             <MenuItem value="+2">+2</MenuItem>
+=======
+                            {courses.map((c) => (
+                                <MenuItem key={c} value={c}>{c}</MenuItem>
+                            ))}
+>>>>>>> 82e19f6 (changes token)
                         </Select>
                     </FormControl>
                 </Grid>
@@ -115,7 +127,7 @@ function SemesterExam() {
                             label="Semester"
                             onChange={(e) => setSem(e.target.value)}
                         >
-                            {[1, 2, 3, 4, 5, 6].map((num) => (
+                            {semesters.map((num) => (
                                 <MenuItem key={num} value={num}>{num}</MenuItem>
                             ))}
                         </Select>

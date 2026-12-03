@@ -18,8 +18,7 @@ import {
   DialogActions,
 } from "@mui/material";
 import { useAuth } from "../auth/AuthContext";
-
-const API_BASE = "https://namami-infotech.com/LIT/src/Ptm";
+import PTM_ROUTES from "../../routes/ptmRoutes";
 
 const todayISO = () => new Date().toISOString().split("T")[0];
 
@@ -40,7 +39,7 @@ export default function PTMAttendance({ studentId, currentSem, studentName }) {
     setError("");
     try {
       const res = await fetch(
-        `${API_BASE}/fetch_ptm.php?StudentId=${encodeURIComponent(studentId)}`
+        `${PTM_ROUTES.FETCH_PTM}?StudentId=${encodeURIComponent(studentId)}`
       );
       const json = await res.json();
       setPtmRecords(json.success && json.data ? json.data : []);
@@ -83,7 +82,7 @@ export default function PTMAttendance({ studentId, currentSem, studentName }) {
     try {
       const attended = editRecord.Remarks?.trim() ? "Yes" : "No";
 
-      const res = await fetch(`${API_BASE}/mark_attendance.php`, {
+      const res = await fetch(PTM_ROUTES.MARK_ATTENDANCE, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
+import { FEES_ROUTES } from "../../routes";
 
 const FinalizeAdmissionView = () => {
   const [formDataList, setFormDataList] = useState([]);
@@ -47,7 +48,7 @@ const FinalizeAdmissionView = () => {
       const fetchFeeStructure = async () => {
         try {
           const res = await axios.get(
-            "https://namami-infotech.com/LIT/src/fees/get_fee_structure.php"
+            FEES_ROUTES.GET_FEE_STRUCTURE
           );
 
           if (res.data.success && Array.isArray(res.data.data)) {
@@ -123,7 +124,7 @@ const FinalizeAdmissionView = () => {
 
       for (const data of formDataList) {
         await axios.post(
-          "https://namami-infotech.com/LIT/src/fees/add_student_fee_structure.php",
+          FEES_ROUTES.ADD_STUDENT_FEE_STRUCTURE,
           data
         );
       }

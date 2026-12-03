@@ -24,6 +24,8 @@ import axios from "axios";
 import EditIcon from "@mui/icons-material/Edit";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
+import { REPORT_ROUTES } from "../../routes";
+import { useReportOptions } from "./useReportOptions";
 
 // All PPT mark fields split by sub-category
 const WRITTEN_FIELDS = [
@@ -95,6 +97,7 @@ function ListPPTExam({ subCategory = "WRITTEN" }) {
 
   const [editRowId, setEditRowId] = useState(null);
   const [editedValues, setEditedValues] = useState({});
+  const { courses, semesters } = useReportOptions(course);
 
   // Determine which fields to show based on sub-category
   const MARK_FIELDS =
@@ -102,7 +105,11 @@ function ListPPTExam({ subCategory = "WRITTEN" }) {
 
   // Fetch records when course + sem selected
   useEffect(() => {
-    if (course && sem) fetchRecords();
+    if (course && sem) {
+      fetchRecords();
+    } else {
+      setRecords([]);
+    }
   }, [course, sem]);
 
   // Re-filter when subCategory, searchTerm, filterDate, or records change
@@ -121,7 +128,7 @@ function ListPPTExam({ subCategory = "WRITTEN" }) {
     setLoading(true);
     try {
       const { data } = await axios.get(
-        "https://namami-infotech.com/LIT/src/report/list_ppt_exam.php",
+        REPORT_ROUTES.LIST_PPT_EXAM,
         { params: { Course: course, Sem: sem } },
       );
       setRecords(data.success ? data.data : []);
@@ -193,7 +200,7 @@ function ListPPTExam({ subCategory = "WRITTEN" }) {
   const handleSave = async (rowId) => {
     try {
       const { data } = await axios.post(
-        "https://namami-infotech.com/LIT/src/report/edit_ppt_marks.php",
+        REPORT_ROUTES.EDIT_PPT_MARKS,
         { Id: rowId, ...editedValues },
       );
       if (data.success) {
@@ -227,14 +234,25 @@ function ListPPTExam({ subCategory = "WRITTEN" }) {
               <InputLabel>Course</InputLabel>
               <Select
                 value={course}
-                onChange={(e) => setCourse(e.target.value)}
+                onChange={(e) => {
+                  setCourse(e.target.value);
+                  setSem("");
+                }}
                 label="Course"
               >
+<<<<<<< HEAD
                 <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                 <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                 <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                 <MenuItem value="BCA">BCA</MenuItem>
                   <MenuItem value="+2">+2</MenuItem>
+=======
+                {courses.map((c) => (
+                  <MenuItem key={c} value={c}>
+                    {c}
+                  </MenuItem>
+                ))}
+>>>>>>> 82e19f6 (changes token)
               </Select>
             </FormControl>
           </Grid>
@@ -247,7 +265,7 @@ function ListPPTExam({ subCategory = "WRITTEN" }) {
                 onChange={(e) => setSem(e.target.value)}
                 label="Semester"
               >
-                {[1, 2, 3, 4, 5, 6].map((num) => (
+                {semesters.map((num) => (
                   <MenuItem key={num} value={num}>
                     {num}
                   </MenuItem>

@@ -70,6 +70,7 @@ import "react-big-calendar/lib/css/react-big-calendar.css"
 import { useAuth } from "../auth/AuthContext"
 import { useNavigate } from "react-router-dom"
 import axios from "axios"
+import { ATTENDANCE_ROUTES, EMPLOYEE_ROUTES, HOLIDAY_ROUTES, LEAVE_ROUTES } from "../../routes";
 
 const locales = {
   "en-US": require("date-fns/locale/en-US"),
@@ -492,7 +493,7 @@ const AttendanceList = () => {
       console.log("Fetching attendance for EmpId:", selectedEmpId);
 
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/attendance/view_attendance.php`,
+        ATTENDANCE_ROUTES.VIEW_ATTENDANCE,
         {
           params: { EmpId: selectedEmpId },
           timeout: 10000, // 10 second timeout
@@ -579,7 +580,7 @@ const AttendanceList = () => {
       console.log("Fetching holidays for Tenent_Id:", user.tenent_id);
 
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/holiday/view_holiday.php?Tenent_Id=${user.tenent_id}`,
+        `${HOLIDAY_ROUTES.VIEW_HOLIDAY}?Tenent_Id=${user.tenent_id}`,
         { timeout: 10000 },
       );
 
@@ -603,7 +604,7 @@ const AttendanceList = () => {
       console.log("Fetching leaves for empId:", empId);
 
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/leave/get_leave.php?empId=${empId}`,
+        `${LEAVE_ROUTES.GET_LEAVE}?empId=${empId}`,
         { timeout: 10000 },
       );
 
@@ -647,7 +648,7 @@ const AttendanceList = () => {
       setLoading(true);
       console.log("Fetching students for Tenent_Id:", user.tenent_id);
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/employee/list_student.php?Tenent_Id=${user.tenent_id}`,
+        `${EMPLOYEE_ROUTES.LIST_STUDENT}?Tenent_Id=${user.tenent_id}`,
         { timeout: 10000 },
       );
       console.log("Students API Response:", response.data);
@@ -673,7 +674,7 @@ const AttendanceList = () => {
       setLoading(true);
       console.log("Fetching employees for Tenent_Id:", user.tenent_id);
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
+        `${EMPLOYEE_ROUTES.LIST_EMPLOYEE}?Tenent_Id=${user.tenent_id}`,
         { timeout: 10000 },
       );
       console.log("Employees API Response:", response.data);

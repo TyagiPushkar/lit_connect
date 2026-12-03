@@ -21,6 +21,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { useRef, useState, useEffect } from "react";
 import axios from "axios";
+import { STUDENTS_ROUTES } from "../../routes";
 
 // Utility to convert number to words
 const numberToWords = (num) => {
@@ -147,7 +148,7 @@ const TransactionDialog = ({ open, transactionData, onClose, student, isVariable
   const fetchStudentDetails = async (studentId) => {
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/students/get_student_id.php?StudentId=${studentId}`
+        `${STUDENTS_ROUTES.GET_STUDENT_ID}?StudentId=${studentId}`
       );
       if (response.data && response.data.success && response.data.data) {
         setStudentDetails(response.data.data);

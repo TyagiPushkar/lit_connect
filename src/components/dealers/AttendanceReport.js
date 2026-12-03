@@ -29,6 +29,7 @@ import {
 import axios from "axios";
 import { saveAs } from "file-saver";
 import { useAuth } from "../auth/AuthContext";
+import { ATTENDANCE_ROUTES, EMPLOYEE_ROUTES, HOLIDAY_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 const AttendanceReport = () => {
   const { user } = useAuth();
@@ -48,46 +49,101 @@ const AttendanceReport = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
-  const fetchData = async () => {
-    if (!user?.tenent_id) return;
+  const fetchAttendanceForRange = async (start, end) => {
+    if (!start || !end) {
+      setAttendance([]);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
-      const [
-        employeesResponse,
-        attendanceResponse,
-        studentsResponse,
-        holidaysResponse,
-      ] = await Promise.all([
-        axios.get(
-          `https://namami-infotech.com/LIT/src/employee/all_members.php?Tenent_Id=${user.tenent_id}`,
-        ),
-        axios.get(
-          "https://namami-infotech.com/LIT/src/attendance/get_attendance.php",
-        ),
-        axios.get(
-          "https://namami-infotech.com/LIT/src/students/get_student.php",
-        ),
-        axios.get(
-          `https://namami-infotech.com/LIT/src/holiday/view_holiday.php?Tenent_Id=${user.tenent_id}`,
-        ),
-      ]);
-
-      if (employeesResponse.data?.success) {
-        setEmployees(employeesResponse.data.data);
-        setFilteredEmployees(employeesResponse.data.data);
-      }
-
-      if (attendanceResponse.data?.success) {
+      const attendanceResponse = await axios.get(
+        `${ATTENDANCE_ROUTES.GET_ATTENDANCE}?fromDate=${encodeURIComponent(start)}&toDate=${encodeURIComponent(end)}`,
+      );
+      if (attendanceResponse.data?.success && Array.isArray(attendanceResponse.data.data)) {
         setAttendance(attendanceResponse.data.data);
+      } else {
+        setAttendance([]);
+      }
+    } catch (err) {
+      console.error("Error fetching attendance:", err);
+      setAttendance([]);
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to fetch attendance data",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchData = async () => {
+    const tenentId = user?.tenent_id || "1";
+    setLoading(true);
+    setError("");
+    try {
+      const requests = [
+        axios.get(`${EMPLOYEE_ROUTES.ALL_MEMBERS}?Tenent_Id=${encodeURIComponent(tenentId)}`),
+        axios.get(STUDENTS_ROUTES.GET_STUDENT),
+        axios.get(`${HOLIDAY_ROUTES.VIEW_HOLIDAY}?Tenent_Id=${encodeURIComponent(tenentId)}`),
+      ];
+
+      if (fromDate && toDate) {
+        requests.push(
+          axios.get(
+            `${ATTENDANCE_ROUTES.GET_ATTENDANCE}?fromDate=${encodeURIComponent(fromDate)}&toDate=${encodeURIComponent(toDate)}`,
+          ),
+        );
       }
 
-      if (studentsResponse.data?.success) {
-        setStudents(studentsResponse.data.data);
+      const results = await Promise.allSettled(requests);
+      const [empRes, stuRes, holRes, attRes] = results;
+      const failedParts = [];
+
+      if (empRes.status === "fulfilled") {
+        if (empRes.value.data?.success) {
+          setEmployees(empRes.value.data.data);
+          setFilteredEmployees(empRes.value.data.data);
+        }
+      } else {
+        failedParts.push("Employees");
+        console.error("Employees fetch failed:", empRes.reason);
       }
 
-      if (holidaysResponse.data?.success) {
-        setHolidays(holidaysResponse.data.data);
+      if (stuRes.status === "fulfilled") {
+        if (stuRes.value.data?.success) {
+          setStudents(stuRes.value.data.data);
+        }
+      } else {
+        failedParts.push("Students");
+        console.error("Students fetch failed:", stuRes.reason);
+      }
+
+      if (holRes.status === "fulfilled") {
+        if (holRes.value.data?.success) {
+          setHolidays(holRes.value.data.data);
+        }
+      } else {
+        failedParts.push("Holidays");
+        console.error("Holidays fetch failed:", holRes.reason);
+      }
+
+      if (attRes) {
+        if (attRes.status === "fulfilled") {
+          if (attRes.value.data?.success && Array.isArray(attRes.value.data.data)) {
+            setAttendance(attRes.value.data.data);
+          } else {
+            setAttendance([]);
+          }
+        } else {
+          failedParts.push("Attendance");
+          console.error("Attendance fetch failed:", attRes.reason);
+        }
+      }
+
+      if (failedParts.length > 0) {
+        setError(`Failed to fetch: ${failedParts.join(", ")}`);
       }
     } catch (err) {
       console.error("Error fetching data:", err);
@@ -100,6 +156,14 @@ const AttendanceReport = () => {
   useEffect(() => {
     fetchData();
   }, [user?.tenent_id]);
+
+  useEffect(() => {
+    if (fromDate && toDate) {
+      fetchAttendanceForRange(fromDate, toDate);
+    } else {
+      setAttendance([]);
+    }
+  }, [fromDate, toDate]);
 
   useEffect(() => {
     let filtered = employees;

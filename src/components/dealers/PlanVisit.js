@@ -22,6 +22,7 @@ import { Visibility, RotateLeft, RotateRight } from '@mui/icons-material';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { EMPLOYEE_ROUTES, VISIT_ROUTES } from "../../routes";
 
 function PlanVisit() {
     const [visits, setVisits] = useState([]);
@@ -50,7 +51,7 @@ const handleReadMore = (visitId) => {
         if (user.role === 'Admin') {
             const fetchEmployees = async () => {
                 try {
-                    const response = await axios.get(`https://namami-infotech.com/LIT/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`);
+                    const response = await axios.get(`${EMPLOYEE_ROUTES.LIST_EMPLOYEE}?Tenent_Id=${user.tenent_id}`);
                     if (response.data.success) {
                         setEmployees(response.data.data);
                     } else {
@@ -77,7 +78,7 @@ useEffect(() => {
     setNoData(false);
     try {
         const formattedDate = selectedDate.toISOString().substr(0, 10);
-        const url = `https://namami-infotech.com/LIT/src/visit/plan.php?role=HR&empId=${selectedEmpId}&date=${formattedDate}`;
+        const url = `${VISIT_ROUTES.PLAN}?role=HR&empId=${selectedEmpId}&date=${formattedDate}`;
 
         const response = await axios.get(url);
         if (response.data.success && response.data.data.length > 0) {
@@ -122,7 +123,7 @@ useEffect(() => {
    
 const handleViewImage = async (visitId) => {
         try {
-            const response = await axios.get(`https://namami-infotech.com/LIT/src/visit/view_one_visit.php?visit_id=${visitId}`);
+            const response = await axios.get(`${VISIT_ROUTES.VIEW_ONE_VISIT}?visit_id=${visitId}`);
             const base64Data = response.data.data[0].Attachment;
             setImageData(`data:image/jpeg;base64,${base64Data}`);
             setRotation(0);
@@ -166,52 +167,52 @@ const handleViewImage = async (visitId) => {
 
     return (
         <>
-            <div style={{display:'flex', justifyContent:"space-between"}}>
-            <div style={{display:'flex', gap:'10px'}}>
-            {/* {user.role === 'HR' && (
-                <FormControl variant="outlined" sx={{ mb: 2, width: "300px" }}>
-                    <InputLabel id="select-empId-label">Select Employee</InputLabel>
-                    <Select
-                        labelId="select-empId-label"
-                        value={selectedEmpId}
-                        onChange={(e) => setSelectedEmpId(e.target.value)}
-                        label="Select Employee"
-                    >
-                        {employees.map(employee => (
-                            <MenuItem key={employee.EmpId} value={employee.EmpId}>
-                                {employee.Name} ({employee.EmpId})
-                            </MenuItem>
-                        ))}
-                    </Select>
-                </FormControl>
-            )} */}
-            
-            <TextField
-                type="date"
-                value={selectedDate.toISOString().substr(0, 10)}
-                onChange={handleDateChange}
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 1.5,
+                    mb: 2,
+                    flexShrink: 0,
+                }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+                    <TextField
+                        type="date"
+                        size="small"
+                        value={selectedDate.toISOString().substr(0, 10)}
+                        onChange={handleDateChange}
                         variant="outlined"
-                        sx={{ mb: 2 }}
-            />
-            <Button
-                variant="contained"
-                style={{ marginBottom: 20, backgroundColor: "#CC7A00", color: "white" }}
-                onClick={fetchVisits}
-            >
-                Go
-            </Button>
-
-                </div>
-                <div>
+                    />
                     <Button
-                variant="contained"
-                style={{ marginBottom: 20, backgroundColor: "#CC7A00", color: "white" }}
-                onClick={planVisit}
-            >
-                All Visits
-            </Button>
-                </div>
-                </div>
+                        variant="contained"
+                        sx={{
+                            backgroundColor: "#CC7A00",
+                            "&:hover": { backgroundColor: "#b36b00" },
+                            color: "white",
+                            height: 40,
+                        }}
+                        onClick={fetchVisits}
+                    >
+                        Go
+                    </Button>
+                </Box>
+
+                <Button
+                    variant="contained"
+                    sx={{
+                        backgroundColor: "#CC7A00",
+                        "&:hover": { backgroundColor: "#b36b00" },
+                        color: "white",
+                        height: 40,
+                    }}
+                    onClick={planVisit}
+                >
+                    All Visits
+                </Button>
+            </Box>
           
             {/* <Button
                 variant="contained"

@@ -11,6 +11,7 @@ import { DateTime } from 'luxon';
 import AddHoliday from './AddHoliday';
 import EditHoliday from './EditHoliday';
 import { useAuth } from '../auth/AuthContext';
+import { HOLIDAY_ROUTES } from "../../routes";
 
 const localizer = momentLocalizer(moment);
 
@@ -23,7 +24,7 @@ function ViewHoliday() {
 
     const fetchHolidays = async () => {
         try {
-            const response = await axios.get(`https://namami-infotech.com/LIT/src/holiday/view_holiday.php?Tenent_Id=${user.tenent_id}`);
+            const response = await axios.get(`${HOLIDAY_ROUTES.VIEW_HOLIDAY}?Tenent_Id=${user.tenent_id}`);
             if (response.data.success) {
                 const holidayEvents = response.data.data.map(holiday => ({
                     title: holiday.title,

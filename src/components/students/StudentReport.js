@@ -849,6 +849,7 @@ import {
 } from "@mui/material";
 import { useParams } from "react-router-dom";
 import ReportCardPDF from "./ReportCardPDF";
+import { STUDENTS_ROUTES } from "../../routes";
 
 function StudentReports() {
   const { studentId } = useParams();
@@ -864,7 +865,7 @@ function StudentReports() {
     const fetchStudent = async () => {
       try {
         const res = await fetch(
-          `https://namami-infotech.com/LIT/src/students/get_student_id.php?StudentId=${studentId}`,
+          `${STUDENTS_ROUTES.GET_STUDENT_ID}?StudentId=${studentId}`,
         );
 
    console.log(res,"resresresresresresresresresres")     

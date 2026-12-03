@@ -11,6 +11,7 @@ import {
     TableRow,
     Typography,
 } from "@mui/material";
+import { REPORT_ROUTES } from "../../routes";
 
 const fetchJSON = async (url) => {
     const res = await fetch(url, {
@@ -147,7 +148,7 @@ export default function PrePlacementTraining({
 
     const { data: pptData = [], isLoading } = useSWR(
         studCode && course && semester
-            ? `https://namami-infotech.com/LIT/src/report/ppt_exam_report.php?StudId=${encodeURIComponent(
+            ? `${REPORT_ROUTES.PPT_EXAM_REPORT}?StudId=${encodeURIComponent(
                 studCode
             )}&Course=${encodeURIComponent(
                 course

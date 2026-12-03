@@ -5,6 +5,8 @@ import {
     TablePagination, FormControl, InputLabel, Select, MenuItem
 } from '@mui/material';
 import axios from 'axios';
+import { REPORT_ROUTES } from "../../routes";
+import { useReportOptions } from "./useReportOptions";
 
 function ListAssignmentReport() {
     const [records, setRecords] = useState([]);
@@ -16,9 +18,14 @@ function ListAssignmentReport() {
     const [sem, setSem] = useState('');
     const [month, setMonth] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
+    const { courses, semesters } = useReportOptions(course);
 
     useEffect(() => {
-        if (course && sem && month) fetchRecords();
+        if (course && sem && month) {
+            fetchRecords();
+        } else {
+            setRecords([]);
+        }
     }, [course, sem, month]);
 
     useEffect(() => {
@@ -28,7 +35,7 @@ function ListAssignmentReport() {
     const fetchRecords = async () => {
         setLoading(true);
         try {
-            const { data } = await axios.get('https://namami-infotech.com/LIT/src/report/list_assignment.php', {
+            const { data } = await axios.get(REPORT_ROUTES.LIST_ASSIGNMENT, {
                 params: { Course: course, Semester: sem, Month: month }
             });
             if (data.success) setRecords(data.data);
@@ -59,23 +66,34 @@ function ListAssignmentReport() {
             <Box display="flex" justifyContent="space-between" flexWrap="wrap" alignItems="center" mb={2} gap={2}>
                 <FormControl sx={{ minWidth: 150 }} size='small'>
                     <InputLabel>Course</InputLabel>
+<<<<<<< HEAD
                     <Select value={course} onChange={(e) => setCourse(e.target.value)} label="Course">
                         <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                                                     <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                                                     <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                                                     <MenuItem value="BCA">BCA</MenuItem>
     <MenuItem value="+2">+2</MenuItem>
+=======
+                    <Select
+                        value={course}
+                        onChange={(e) => {
+                            setCourse(e.target.value);
+                            setSem('');
+                        }}
+                        label="Course"
+                    >
+                        {courses.map((c) => (
+                            <MenuItem key={c} value={c}>{c}</MenuItem>
+                        ))}
+>>>>>>> 82e19f6 (changes token)
                     </Select>
                 </FormControl>
                 <FormControl sx={{ minWidth: 150 }} size='small'>
                     <InputLabel>Semester</InputLabel>
                     <Select value={sem} onChange={(e) => setSem(e.target.value)} label="Semester">
-                        <MenuItem value="1">1</MenuItem>
-                        <MenuItem value="2">2</MenuItem>
-                        <MenuItem value="3">3</MenuItem>
-                        <MenuItem value="4">4</MenuItem>
-                        <MenuItem value="5">5</MenuItem>
-                        <MenuItem value="6">6</MenuItem>
+                        {semesters.map((s) => (
+                            <MenuItem key={s} value={s}>{s}</MenuItem>
+                        ))}
                     </Select>
                 </FormControl>
                 <FormControl sx={{ minWidth: 150 }} size='small'>

@@ -16,6 +16,7 @@ import {
 import axios from "axios";
 import { useAuth } from "../auth/AuthContext";
 import AddNotices from "./AddNotices";
+import { NOTIFICATION_ROUTES } from "../../routes";
 
 function ViewNotices() {
   const [notices, setNotices] = useState([]);
@@ -27,7 +28,7 @@ function ViewNotices() {
   const fetchNotices = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/notification/get_notice.php?role=HR",
+        `${NOTIFICATION_ROUTES.GET_NOTICE}?role=HR`,
       );
       setNotices(response.data.notices || []);
     } catch (err) {
@@ -49,7 +50,7 @@ function ViewNotices() {
   const toggleStatus = async (notice) => {
     try {
       await axios.post(
-        "https://namami-infotech.com/LIT/src/notification/update_notice_status.php",
+        NOTIFICATION_ROUTES.UPDATE_NOTICE_STATUS,
         {
           id: notice.Id,
           status: notice.Status === "Active" ? "Inactive" : "Active",

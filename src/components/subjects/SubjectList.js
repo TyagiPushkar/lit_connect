@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import { Add, FilterAlt, Close, Delete, Edit } from '@mui/icons-material';
 import axios from 'axios';
+import { MENU_ROUTES } from "../../routes";
 
 function SubjectsList() {
   const [subjects, setSubjects] = useState([]);
@@ -37,7 +38,7 @@ function SubjectsList() {
   const fetchSubjects = async () => {
     setLoading(true);
     try {
-      const response = await axios.get('https://namami-infotech.com/LIT/src/menu/subjects_list.php');
+      const response = await axios.get(MENU_ROUTES.SUBJECTS_LIST);
       if (response.data.success) {
         const data = response.data.data || [];
         setSubjects(data);
@@ -69,7 +70,7 @@ function SubjectsList() {
   const handleAddSubject = async () => {
     try {
       const response = await axios.post(
-        'https://namami-infotech.com/LIT/src/menu/add_subjects.php',
+        MENU_ROUTES.ADD_SUBJECTS,
         newSubject
       );
       
@@ -90,7 +91,7 @@ function SubjectsList() {
   const handleDeactivateSubject = async () => {
     try {
       const response = await axios.post(
-        'https://namami-infotech.com/LIT/src/menu/deactivate_subjects.php',
+        MENU_ROUTES.DEACTIVATE_SUBJECTS,
         { SubjectID: subjectToDeactivate.Id }
       );
       
@@ -122,8 +123,8 @@ function SubjectsList() {
   return (
     <Box p={3}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">Subjects List</Typography>
-        
+        {/* <Typography  style={{ color: "#CC7A00" }}>Subjects List</Typography> */}
+        <h2 style={{ color: "#CC7A00" }}>Subjects List</h2>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Tooltip title="Filters">

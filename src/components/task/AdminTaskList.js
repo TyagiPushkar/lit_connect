@@ -96,6 +96,7 @@ import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { EMPLOYEE_ROUTES, TASKLIST_ROUTES } from "../../routes";
 
 // Styled components for professional look
 const StyledTab = styled(Tab)(({ theme }) => ({
@@ -109,22 +110,24 @@ const StyledTab = styled(Tab)(({ theme }) => ({
 }));
 
 const StatsCard = styled(Card)(({ theme }) => ({
-  borderRadius: 16,
-  boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+  borderRadius: 12,
+  boxShadow: "0 2px 12px rgba(15, 23, 42, 0.06)",
+  border: "1px solid #E2E8F0",
   transition: "transform 0.2s, box-shadow 0.2s",
   "&:hover": {
     transform: "translateY(-2px)",
-    boxShadow: "0 6px 25px rgba(0,0,0,0.12)",
+    boxShadow: "0 6px 18px rgba(15, 23, 42, 0.1)",
   },
 }));
 
 const TaskCardStyled = styled(Card)(({ theme }) => ({
-  borderRadius: 16,
-  boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+  borderRadius: 12,
+  boxShadow: "0 2px 10px rgba(15, 23, 42, 0.05)",
   transition: "all 0.2s",
-  border: "1px solid rgba(0,0,0,0.04)",
+  border: "1px solid #E2E8F0",
+  height: "100%",
   "&:hover": {
-    boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+    boxShadow: "0 6px 18px rgba(15, 23, 42, 0.09)",
     borderColor: theme.palette.primary.light,
   },
 }));
@@ -215,12 +218,12 @@ function AdminTaskList() {
     try {
       // Fetch personal tasks (assigned to self)
       const personalResponse = await axios.get(
-        `https://namami-infotech.com/LIT/src/tasklist/get_task.php?empId=${empId}`,
+        `${TASKLIST_ROUTES.GET_TASK}?empId=${empId}`,
       );
 
       // Fetch team tasks (assigned by HOD to team members)
       const teamResponse = await axios.get(
-        `https://namami-infotech.com/LIT/src/tasklist/get_team_tasks.php?hodId=${empId}`,
+        `${TASKLIST_ROUTES.GET_TEAM_TASKS}?hodId=${empId}`,
       );
 
       if (personalResponse.data.success) {
@@ -241,7 +244,7 @@ function AdminTaskList() {
   const fetchAdminTasks = async () => {
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/tasklist/get_admin_task.php`,
+        TASKLIST_ROUTES.GET_ADMIN_TASK,
       );
       if (response.data.success) {
         setAdminTasks(response.data.tasks || []);
@@ -256,7 +259,7 @@ function AdminTaskList() {
     setLoadingEmployees(true);
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/employee/list_employee.php?Tenent_Id=1`,
+        `${EMPLOYEE_ROUTES.LIST_EMPLOYEE}?Tenent_Id=1`,
       );
       if (response.data.success) {
         setEmployees(response.data.data || []);
@@ -273,7 +276,7 @@ function AdminTaskList() {
     setLoadingTeam(true);
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/employee/list_employee_hod.php?Tenent_Id=1&EmpId=${empId}`,
+        `${EMPLOYEE_ROUTES.LIST_EMPLOYEE_HOD}?Tenent_Id=1&EmpId=${empId}`,
       );
       if (response.data.success) {
         setTeamMembers(response.data.data || []);
@@ -374,7 +377,7 @@ function AdminTaskList() {
       };
 
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/tasklist/create_task.php",
+        TASKLIST_ROUTES.CREATE_TASK,
         taskPayload,
       );
 
@@ -408,7 +411,7 @@ function AdminTaskList() {
 
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/tasklist/task_action.php",
+        TASKLIST_ROUTES.TASK_ACTION,
         {
           taskId: selectedTask.TaskId,
           status: updateData.status,
@@ -591,177 +594,200 @@ function AdminTaskList() {
   // Professional Task Card Component
   const ProfessionalTaskCard = ({ task, onUpdate }) => {
     const [expanded, setExpanded] = useState(false);
+    const overdue = isOverdue(task.DueDate) && task.Status !== "Completed";
+    const accentColor =
+      task.Status === "Completed"
+        ? "#2e7d32"
+        : overdue || task.Priority === "Critical"
+          ? "#d32f2f"
+          : "#1976d2";
 
     return (
-      <TaskCardStyled>
-        <CardContent sx={{ p: 2 }}>
-          {/* Header */}
+      <TaskCardStyled sx={{ borderLeft: `4px solid ${accentColor}` }}>
+        <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 } }}>
+          {/* Row 1: Title, Status Chips & Actions */}
           <Box
             sx={{
               display: "flex",
               justifyContent: "space-between",
               alignItems: "flex-start",
-              mb: 1.5,
+              gap: 1,
+              mb: 1,
             }}
           >
             <Box
-              sx={{ display: "flex", alignItems: "center", gap: 1, flex: 1 }}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.25,
+                flex: 1,
+                minWidth: 0,
+              }}
             >
               <Avatar
                 sx={{
-                  width: 40,
-                  height: 40,
+                  width: 34,
+                  height: 34,
                   bgcolor: task.Priority === "Critical" ? "#d32f2f" : "#CC7A00",
-                  fontSize: "1rem",
+                  fontSize: "0.9rem",
+                  fontWeight: 700,
+                  flexShrink: 0,
                 }}
               >
                 {task.Title?.charAt(0)}
               </Avatar>
-              <Box sx={{ flex: 1 }}>
-                <Typography
-                  variant="subtitle1"
-                  sx={{ fontWeight: 600, lineHeight: 1.2 }}
-                >
-                  {task.Title}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Task ID: {task.TaskId}
-                </Typography>
-              </Box>
-            </Box>
-            <IconButton size="small" onClick={() => setExpanded(!expanded)}>
-              {expanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
-            </IconButton>
-          </Box>
-
-          {/* Quick Info */}
-          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1.5 }}>
-            <Chip
-              label={task.Priority}
-              color={getPriorityColor(task.Priority)}
-              size="small"
-              sx={{ height: 24, fontSize: "0.75rem" }}
-            />
-            <Chip
-              label={task.Status}
-              color={getStatusColor(task.Status)}
-              size="small"
-              sx={{ height: 24, fontSize: "0.75rem" }}
-            />
-            {isOverdue(task.DueDate) && task.Status !== "Completed" && (
-              <Chip
-                icon={<Warning sx={{ fontSize: 14 }} />}
-                label="Overdue"
-                size="small"
-                color="error"
-                sx={{ height: 24, fontSize: "0.75rem" }}
-              />
-            )}
-          </Box>
-
-          {/* Due Date */}
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-              mb: 1.5,
-              p: 1,
-              bgcolor: "#f8f9fa",
-              borderRadius: 2,
-            }}
-          >
-            <CalendarToday sx={{ fontSize: 16, color: "text.secondary" }} />
-            <Typography
-              variant="body2"
-              sx={{
-                color: isOverdue(task.DueDate) ? "error.main" : "text.primary",
-                fontWeight: isOverdue(task.DueDate) ? 600 : 400,
-              }}
-            >
-              Due: {formatDate(task.DueDate)}
-            </Typography>
-            {task.CreatedDate && (
-              <>
-                <Divider orientation="vertical" flexItem sx={{ mx: 1 }} />
-                <DateRange sx={{ fontSize: 16, color: "text.secondary" }} />
-                <Typography variant="body2" color="text.secondary">
-                  Created: {formatDate(task.CreatedDate)}
-                </Typography>
-              </>
-            )}
-          </Box>
-
-          {/* Assignment Info - Updated to show both Assign To and Assign By */}
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              mb: 1.5,
-              flexWrap: "wrap",
-            }}
-          >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-              <Person sx={{ fontSize: 16, color: "text.secondary" }} />
-              <Typography variant="body2" color="text.secondary">
-                By: {task.AssignedByName || "Unknown"}
-              </Typography>
-            </Box>
-            {task.AssignedToName && (
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                <Group sx={{ fontSize: 16, color: "text.secondary" }} />
-                <Typography variant="body2" color="text.secondary">
-                  To: {task.AssignedToName}
-                </Typography>
-              </Box>
-            )}
-          </Box>
-
-          {/* Expandable Content */}
-          <Collapse in={expanded}>
-            <Box sx={{ mt: 2 }}>
-              {task.Description && (
-                <Paper
-                  variant="outlined"
-                  sx={{ p: 1.5, mb: 2, bgcolor: "#fafafa" }}
-                >
-                  <Typography variant="body2" color="text.secondary">
-                    {task.Description}
-                  </Typography>
-                </Paper>
-              )}
-
-              <Box sx={{ display: "flex", gap: 1 }}>
-                <Button
-                  fullWidth
-                  variant="contained"
-                  size="small"
-                  startIcon={<Update />}
-                  onClick={() => onUpdate(task)}
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Box
                   sx={{
-                    bgcolor: "#1976d2",
-                    "&:hover": { bgcolor: "#1565c0" },
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    flexWrap: "wrap",
                   }}
                 >
-                  Update Status
-                </Button>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ fontWeight: 700, lineHeight: 1.25, color: "#0F172A" }}
+                  >
+                    {task.Title}
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: "#64748B", fontWeight: 600 }}
+                  >
+                    #{task.TaskId}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ display: "flex", gap: 0.75, flexWrap: "wrap", mt: 0.5 }}>
+                  <Chip
+                    label={task.Priority}
+                    color={getPriorityColor(task.Priority)}
+                    size="small"
+                    sx={{ height: 20, fontSize: "0.7rem", fontWeight: 600 }}
+                  />
+                  <Chip
+                    label={task.Status}
+                    color={getStatusColor(task.Status)}
+                    size="small"
+                    sx={{ height: 20, fontSize: "0.7rem", fontWeight: 600 }}
+                  />
+                  {overdue && (
+                    <Chip
+                      icon={<Warning sx={{ fontSize: 12 }} />}
+                      label="Overdue"
+                      size="small"
+                      color="error"
+                      sx={{ height: 20, fontSize: "0.7rem", fontWeight: 600 }}
+                    />
+                  )}
+                </Box>
               </Box>
             </Box>
-          </Collapse>
 
-          {/* Action Button (when not expanded) */}
-          {!expanded && (
-            <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0 }}>
               <Button
                 size="small"
-                startIcon={<Update />}
+                variant="outlined"
+                startIcon={<Update sx={{ fontSize: 15 }} />}
                 onClick={() => onUpdate(task)}
-                sx={{ color: "#1976d2" }}
+                sx={{
+                  py: 0.25,
+                  px: 1,
+                  fontSize: "0.75rem",
+                  minWidth: "auto",
+                  borderRadius: 1.5,
+                  textTransform: "none",
+                }}
               >
                 Update
               </Button>
+              {task.Description && (
+                <IconButton
+                  size="small"
+                  onClick={() => setExpanded(!expanded)}
+                  aria-label="Toggle task description"
+                >
+                  {expanded ? (
+                    <KeyboardArrowUp fontSize="small" />
+                  ) : (
+                    <KeyboardArrowDown fontSize="small" />
+                  )}
+                </IconButton>
+              )}
             </Box>
+          </Box>
+
+          {/* Row 2: Compact Metadata Strip */}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 1.5,
+              px: 1.25,
+              py: 0.75,
+              bgcolor: "#F8FAFC",
+              borderRadius: 1.5,
+              border: "1px solid #F1F5F9",
+            }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <CalendarToday
+                sx={{
+                  fontSize: 14,
+                  color: overdue ? "error.main" : "text.secondary",
+                }}
+              />
+              <Typography
+                variant="caption"
+                sx={{
+                  color: overdue ? "error.main" : "text.primary",
+                  fontWeight: overdue ? 600 : 500,
+                }}
+              >
+                Due: {formatDate(task.DueDate)}
+              </Typography>
+            </Box>
+
+            {task.CreatedDate && (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                <DateRange sx={{ fontSize: 14, color: "text.secondary" }} />
+                <Typography variant="caption" color="text.secondary">
+                  Created: {formatDate(task.CreatedDate)}
+                </Typography>
+              </Box>
+            )}
+
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <Person sx={{ fontSize: 14, color: "text.secondary" }} />
+              <Typography variant="caption" color="text.secondary">
+                By: <strong>{task.AssignedByName || "Unknown"}</strong>
+              </Typography>
+            </Box>
+
+            {task.AssignedToName && (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                <Group sx={{ fontSize: 14, color: "text.secondary" }} />
+                <Typography variant="caption" color="text.secondary">
+                  To: <strong>{task.AssignedToName}</strong>
+                </Typography>
+              </Box>
+            )}
+          </Box>
+
+          {/* Expandable Description */}
+          {task.Description && (
+            <Collapse in={expanded}>
+              <Paper
+                variant="outlined"
+                sx={{ p: 1.25, mt: 1, bgcolor: "#FAFAFA", borderRadius: 1.5 }}
+              >
+                <Typography variant="body2" color="text.secondary">
+                  {task.Description}
+                </Typography>
+              </Paper>
+            </Collapse>
           )}
         </CardContent>
       </TaskCardStyled>
@@ -769,81 +795,80 @@ function AdminTaskList() {
   };
 
   // Statistics Cards Component
-  const StatisticsCards = ({ stats, title }) => (
-    <Grid container spacing={2} sx={{ mb: 3 }}>
-      <Grid item xs={6} sm={4} md={2}>
-        <StatsCard>
-          <CardContent sx={{ textAlign: "center", p: 2 }}>
-            <Assignment sx={{ fontSize: 32, color: "#1976d2", mb: 1 }} />
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {stats.total}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Total Tasks
-            </Typography>
-          </CardContent>
-        </StatsCard>
-      </Grid>
+  const StatisticsCards = ({ stats }) => {
+    const statItems = [
+      {
+        label: "Total Tasks",
+        value: stats.total,
+        color: "#1976d2",
+        icon: <Assignment sx={{ fontSize: 22 }} />,
+      },
+      {
+        label: "Completed",
+        value: stats.completed,
+        color: "#2e7d32",
+        icon: <AssignmentTurnedIn sx={{ fontSize: 22 }} />,
+      },
+      {
+        label: "Pending",
+        value: stats.pending,
+        color: "#9c27b0",
+        icon: <Schedule sx={{ fontSize: 22 }} />,
+      },
+    ];
 
-      <Grid item xs={6} sm={4} md={2}>
-        <StatsCard>
-          <CardContent sx={{ textAlign: "center", p: 2 }}>
-            <AssignmentTurnedIn
-              sx={{ fontSize: 32, color: "#2e7d32", mb: 1 }}
-            />
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {stats.completed}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Completed
-            </Typography>
-          </CardContent>
-        </StatsCard>
+    return (
+      <Grid container spacing={1.5} sx={{ mb: 2 }}>
+        {statItems.map((item) => (
+          <Grid item xs={4} sm={4} md={4} key={item.label}>
+            <StatsCard>
+              <CardContent
+                sx={{
+                  p: { xs: 1.25, sm: 1.5 },
+                  "&:last-child": { pb: { xs: 1.25, sm: 1.5 } },
+                  display: "flex",
+                  alignItems: "center",
+                  gap: { xs: 1, sm: 1.5 },
+                }}
+              >
+                <Box
+                  sx={{
+                    width: { xs: 34, sm: 40 },
+                    height: { xs: 34, sm: 40 },
+                    borderRadius: 2,
+                    bgcolor: `${item.color}15`,
+                    color: item.color,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  {item.icon}
+                </Box>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{ fontWeight: 700, lineHeight: 1.1, color: "#0F172A" }}
+                  >
+                    {item.value}
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    noWrap
+                    display="block"
+                  >
+                    {item.label}
+                  </Typography>
+                </Box>
+              </CardContent>
+            </StatsCard>
+          </Grid>
+        ))}
       </Grid>
-{/* 
-      <Grid item xs={6} sm={4} md={2}>
-        <StatsCard>
-          <CardContent sx={{ textAlign: "center", p: 2 }}>
-            <HourglassEmpty sx={{ fontSize: 32, color: "#ed6c02", mb: 1 }} />
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {stats.inProgress}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              In Progress
-            </Typography>
-          </CardContent>
-        </StatsCard>
-      </Grid> */}
-
-      <Grid item xs={6} sm={4} md={2}>
-        <StatsCard>
-          <CardContent sx={{ textAlign: "center", p: 2 }}>
-            <Schedule sx={{ fontSize: 32, color: "#9c27b0", mb: 1 }} />
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {stats.pending}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Pending
-            </Typography>
-          </CardContent>
-        </StatsCard>
-      </Grid>
-
-      {/* <Grid item xs={6} sm={4} md={2}>
-        <StatsCard>
-          <CardContent sx={{ textAlign: "center", p: 2 }}>
-            <Warning sx={{ fontSize: 32, color: "#d32f2f", mb: 1 }} />
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {stats.overdue}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Overdue
-            </Typography>
-          </CardContent>
-        </StatsCard>
-      </Grid> */}
-    </Grid>
-  );
+    );
+  };
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -879,13 +904,13 @@ function AdminTaskList() {
           </AppBar>
         )}
 
-        <Container maxWidth="xl" sx={{ py: isMobile ? 2 : 3 }}>
+        <Container maxWidth="xl" sx={{ py: isMobile ? 1.5 : 2 }}>
           {/* Tabs */}
           <Paper
             elevation={0}
             sx={{
-              mb: 3,
-              borderRadius: 2,
+              mb: 2,
+              borderRadius: 2.5,
               overflow: "hidden",
               border: "1px solid",
               borderColor: "divider",
@@ -900,7 +925,8 @@ function AdminTaskList() {
               sx={{
                 bgcolor: "white",
                 "& .MuiTab-root": {
-                  py: 2,
+                  py: 1.25,
+                  minHeight: 44,
                 },
               }}
             >
@@ -939,9 +965,9 @@ function AdminTaskList() {
           <Paper
             elevation={0}
             sx={{
-              p: isMobile ? 2 : 3,
-              mb: 3,
-              borderRadius: 2,
+              p: isMobile ? 1.5 : 2,
+              mb: 2,
+              borderRadius: 2.5,
               bgcolor: "white",
               border: "1px solid",
               borderColor: "divider",
@@ -1361,11 +1387,11 @@ function AdminTaskList() {
                   </Button>
                 </Paper>
               ) : (
-                <Grid container spacing={2}>
+                <Grid container spacing={1.5}>
                   {filteredTasks.map((task) => (
-                    <Grid item xs={12} key={task.TaskId}>
-                      <Grow in timeout={500}>
-                        <Box>
+                    <Grid item xs={12} md={6} key={task.TaskId}>
+                      <Grow in timeout={400}>
+                        <Box sx={{ height: "100%" }}>
                           <ProfessionalTaskCard
                             task={task}
                             onUpdate={openUpdateModal}

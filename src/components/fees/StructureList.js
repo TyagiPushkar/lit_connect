@@ -15,6 +15,7 @@ import {
 import axios from "axios";
 import AddFeeStructureDialog from "./AddFeeStructureDialog";
 import { useNavigate } from "react-router-dom";
+import { FEES_ROUTES } from "../../routes";
 
 const StructureList = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -31,7 +32,7 @@ const StructureList = () => {
   const fetchFeeStructures = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/fees/get_fee_structure.php",
+        FEES_ROUTES.GET_FEE_STRUCTURE,
       );
       if (response.data.success) {
         setStructures(response.data.data);

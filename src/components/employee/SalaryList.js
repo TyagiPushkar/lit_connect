@@ -19,6 +19,7 @@ import {
     // IconButton,
 } from '@mui/material';
 import GetAppIcon from '@mui/icons-material/GetApp';
+import { SALARY_ROUTES } from "../../routes";
 
 function SalaryList() {
     const [salaries, setSalaries] = useState([]);
@@ -27,7 +28,7 @@ function SalaryList() {
 
     const fetchSalaries = async (month, year) => {
         try {
-            const response = await axios.get(`https://namami-infotech.com/LIT/src/salary/salary_records.php?month=${month}&year=${year}`);
+            const response = await axios.get(`${SALARY_ROUTES.SALARY_RECORDS}?month=${month}&year=${year}`);
             if (response.data.success) {
                 setSalaries(response.data.data);
             } else {

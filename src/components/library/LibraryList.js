@@ -10,6 +10,7 @@ import SaveAltIcon from "@mui/icons-material/SaveAlt";
 import { useAuth } from '../auth/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import { LIBRARY_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 const LibraryList = () => {
     const { user } = useAuth();
@@ -33,7 +34,7 @@ const LibraryList = () => {
 
     const fetchLibraryTransactions = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/LIT/src/students/get_student.php');
+            const response = await axios.get(STUDENTS_ROUTES.GET_STUDENT);
             if (response.data.success) {
                 const sorted = response.data.data.sort((a, b) => b.TransactionId - a.TransactionId);
                 setTransactions(sorted);
@@ -52,12 +53,12 @@ const LibraryList = () => {
         setIsDownloading(true);
         try {
             // Fetch all books using existing library API
-            const bookRes = await axios.get('https://namami-infotech.com/LIT/src/library/list_book.php');
+            const bookRes = await axios.get(LIBRARY_ROUTES.LIST_BOOK);
             
             // Get student list (from state or fresh API call)
             let studentList = transactions;
             if (!studentList || studentList.length === 0) {
-                const sRes = await axios.get('https://namami-infotech.com/LIT/src/students/get_student.php');
+                const sRes = await axios.get(STUDENTS_ROUTES.GET_STUDENT);
                 if (sRes.data.success && sRes.data.data) {
                     studentList = sRes.data.data;
                 }
@@ -156,11 +157,11 @@ const LibraryList = () => {
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 0 }}>
-                <h2>Library</h2>
+           <h2 style={{color: "#CC7A00"}} >Library List</h2>
                 <TextField
                     label="Search by Student ID or Name"
                     variant="outlined"
-                    size="small"
+                    size="small"    
                     value={searchQuery}
                     onChange={(e) => handleSearch(e.target.value)}
                 />

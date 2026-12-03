@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, TablePagination, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { MENU_ROUTES } from "../../routes";
 
 function CheckpointList() {
     const [checkpoints, setCheckpoints] = useState([]);
@@ -11,7 +12,7 @@ function CheckpointList() {
     // Fetch checkpoint data from API
     const fetchCheckpoints = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/LIT/src/menu/get_checkpoints.php');
+            const response = await axios.get(MENU_ROUTES.GET_CHECKPOINTS);
             if (response.data.success) {
                 setCheckpoints(response.data.data);
             } else {

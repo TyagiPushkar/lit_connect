@@ -21,6 +21,7 @@ import {
   isSunday,
   parseISO,
 } from "date-fns";
+import { ATTENDANCE_ROUTES, HOLIDAY_ROUTES } from "../../routes";
 
 const AttendanceSummary = ({ EmpId, tenentId = "1", sem, year, course }) => {
   // console.log("AttendanceSummary Props:", { EmpId, tenentId, sem, year, course });
@@ -37,7 +38,7 @@ const AttendanceSummary = ({ EmpId, tenentId = "1", sem, year, course }) => {
     setHolidayError(null);
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/holiday/view_holiday.php?Tenent_Id=${tenentId}`,
+        `${HOLIDAY_ROUTES.VIEW_HOLIDAY}?Tenent_Id=${tenentId}`,
         { timeout: 10000 },
       );
       if (response.data.success && response.data.data) {
@@ -284,7 +285,7 @@ const AttendanceSummary = ({ EmpId, tenentId = "1", sem, year, course }) => {
     try {
       const months = getAllMonthsFromJuly(sem, year);
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/attendance/view_attendance.php`,
+        ATTENDANCE_ROUTES.VIEW_ATTENDANCE,
         {
           params: { EmpId },
           timeout: 10000,

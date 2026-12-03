@@ -13,12 +13,15 @@ import DownloadIcon from '@mui/icons-material/Download';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
 import ListAssignmentReport from './ListAssignmentReport';
+import { REPORT_ROUTES } from "../../routes";
+import { useReportOptions } from "./useReportOptions";
 
 function AssignmentReport() {
     const [course, setCourse] = useState('');
     const [sem, setSem] = useState('');
     const [month, setMonth] = useState('');
     const [file, setFile] = useState(null);
+    const { courses, semesters } = useReportOptions(course);
 
     const handleDownloadSample = () => {
         const sampleData = [
@@ -53,7 +56,7 @@ function AssignmentReport() {
         formData.append('file', file);
 
         try {
-            const res = await fetch('https://namami-infotech.com/LIT/src/report/add_assignment_report.php', {
+            const res = await fetch(REPORT_ROUTES.ADD_ASSIGNMENT_REPORT, {
                 method: 'POST',
                 body: formData,
             });
@@ -92,19 +95,33 @@ function AssignmentReport() {
             >
                 <FormControl size="small" sx={{ minWidth: 140 }}>
                     <InputLabel>Course</InputLabel>
+<<<<<<< HEAD
                     <Select value={course} label="Course" onChange={(e) => setCourse(e.target.value)}>
                          <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                                                     <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                                                     <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                                                     <MenuItem value="BCA">BCA</MenuItem>
                 <MenuItem value="+2">+2</MenuItem>
+=======
+                    <Select
+                        value={course}
+                        label="Course"
+                        onChange={(e) => {
+                            setCourse(e.target.value);
+                            setSem('');
+                        }}
+                    >
+                        {courses.map((c) => (
+                            <MenuItem key={c} value={c}>{c}</MenuItem>
+                        ))}
+>>>>>>> 82e19f6 (changes token)
                     </Select>
                 </FormControl>
 
                 <FormControl size="small" sx={{ minWidth: 110 }}>
                     <InputLabel>Semester</InputLabel>
                     <Select value={sem} label="Semester" onChange={(e) => setSem(e.target.value)}>
-                        {[1, 2, 3, 4, 5, 6].map((s) => (
+                        {semesters.map((s) => (
                             <MenuItem key={s} value={s}>{s}</MenuItem>
                         ))}
                     </Select>

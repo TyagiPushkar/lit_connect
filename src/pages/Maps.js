@@ -16,10 +16,22 @@ function Maps() {
       </Box>
 
       {/* Main Content */}
-      <Box component="main" sx={{ flexGrow: 1, p: 0 }}>
+      <Box
+        component="main"
+        className="scrollable-y"
+        sx={{
+          flexGrow: 1,
+          p: 0,
+          minWidth: 0,
+          height: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          overflowY: { xs: "auto", lg: "hidden" },
+        }}
+      >
         <Navbar />
 
-        <Box sx={{ mt: 1, p: 1 }}>
+        <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           <MapPage />
         </Box>
       </Box>

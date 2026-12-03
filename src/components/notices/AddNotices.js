@@ -4,6 +4,7 @@ import {
   TextField, Button, MenuItem, Snackbar, Alert
 } from '@mui/material';
 import axios from 'axios';
+import { NOTIFICATION_ROUTES } from "../../routes";
 
 function AddNotices({ open, onClose, onNoticeAdded }) {
   const [text, setText] = useState('');
@@ -21,7 +22,7 @@ function AddNotices({ open, onClose, onNoticeAdded }) {
     try {
       const payload = { Text: text, Status: status, Date: date };
       const response = await axios.post(
-        'https://namami-infotech.com/LIT/src/notification/add_notice.php',
+        NOTIFICATION_ROUTES.ADD_NOTICE,
         payload,
         { headers: { 'Content-Type': 'application/json' } }
       );

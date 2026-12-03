@@ -4,6 +4,7 @@ import axios from 'axios';
 import CheckIcon from '@mui/icons-material/Check';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useAuth } from '../auth/AuthContext';
+import { EMPLOYEE_ROUTES, TRAVEL_ROUTES } from "../../routes";
 
 function ViewTravel({ EmpId }) {
     const [travelExpenses, setTravelExpenses] = useState([]);
@@ -25,7 +26,7 @@ function ViewTravel({ EmpId }) {
    useEffect(() => {
     const fetchEmployeeData = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/LIT/src/employee/list_employee.php', {
+            const response = await axios.get(EMPLOYEE_ROUTES.LIST_EMPLOYEE, {
                 params: { Tenent_Id: user.tenent_id }
             });
 
@@ -54,7 +55,7 @@ useEffect(() => {
                 return;
             }
 
-            const response = await axios.get('https://namami-infotech.com/LIT/src/travel/get_travel.php', {
+            const response = await axios.get(TRAVEL_ROUTES.GET_TRAVEL, {
                 params: { empId: user.emp_id, role: user.role }
             });
 
@@ -99,7 +100,7 @@ useEffect(() => {
 
     const handleStatusChange = async (id, status) => {
         try {
-            const response = await axios.post('https://namami-infotech.com/LIT/src/travel/update_status.php', {
+            const response = await axios.post(TRAVEL_ROUTES.UPDATE_STATUS, {
                 id,
                 status
             });

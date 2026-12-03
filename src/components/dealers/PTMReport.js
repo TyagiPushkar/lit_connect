@@ -27,10 +27,8 @@ import { GetApp, Assignment, Refresh } from "@mui/icons-material";
 import axios from "axios";
 import * as XLSX from "xlsx";
 import Swal from "sweetalert2";
-
-const API_BASE = "https://namami-infotech.com/LIT/src/Ptm";
-const STUDENTS_API =
-  "https://namami-infotech.com/LIT/src/students/get_student.php";
+import PTM_ROUTES from "../../routes/ptmRoutes";
+import STUDENTS_ROUTES from "../../routes/studentsRoutes";
 
 const defaultSemesters = [1, 2, 3, 4, 5, 6];
 
@@ -58,10 +56,10 @@ export default function PTMReport() {
     try {
       const [studentsRes, ptmRes] = await Promise.all([
         axios
-          .get(STUDENTS_API)
+          .get(STUDENTS_ROUTES.GET_STUDENT)
           .catch(() => ({ data: { success: false, data: [] } })),
         axios
-          .get(`${API_BASE}/fetch_ptm.php`)
+          .get(PTM_ROUTES.FETCH_PTM)
           .catch(() => ({ data: { success: false, data: [] } })),
       ]);
 
@@ -190,10 +188,10 @@ export default function PTMReport() {
       // Refresh both APIs to ensure the absolute latest records
       const [studentsRes, ptmRes] = await Promise.all([
         axios
-          .get(STUDENTS_API)
+          .get(STUDENTS_ROUTES.GET_STUDENT)
           .catch(() => ({ data: { success: false, data: [] } })),
         axios
-          .get(`${API_BASE}/fetch_ptm.php`)
+          .get(PTM_ROUTES.FETCH_PTM)
           .catch(() => ({ data: { success: false, data: [] } })),
       ]);
 

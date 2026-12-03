@@ -24,6 +24,7 @@ import {
 import axios from "axios"
 import CloseIcon from '@mui/icons-material/Close';
 import { useAuth } from "../auth/AuthContext";
+import { FEES_ROUTES } from "../../routes";
 
 const PaymentDialog = ({ open, onClose, feeData, student, variableFees, firstDueInstallment }) => {
   const {user}=useAuth()
@@ -61,7 +62,7 @@ const PaymentDialog = ({ open, onClose, feeData, student, variableFees, firstDue
     setErrorMsg("")
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/LIT/src/fees/get_transaction_by_stuid.php?stu_id=${student.StudentID}`,
+        `${FEES_ROUTES.GET_TRANSACTION_BY_STUID}?stu_id=${student.StudentID}`,
       )
 
       console.log("API Response:", response.data)
@@ -345,7 +346,7 @@ const PaymentDialog = ({ open, onClose, feeData, student, variableFees, firstDue
 
     console.log("Submitting payload:", payload)
 
-    const res = await axios.post("https://namami-infotech.com/LIT/src/fees/add_fee_transaction.php", payload)
+    const res = await axios.post(FEES_ROUTES.ADD_FEE_TRANSACTION, payload)
 
     if (res.data.success) {
       setSuccessMsg("Payment recorded successfully!")
@@ -374,7 +375,7 @@ const PaymentDialog = ({ open, onClose, feeData, student, variableFees, firstDue
     
     try {
       const response = await axios.post(
-        'https://namami-infotech.com/LIT/src/fees/write_off_variable.php',
+        FEES_ROUTES.WRITE_OFF_VARIABLE,
         {
           action: 'write_off',
           student_id: student.StudentID,

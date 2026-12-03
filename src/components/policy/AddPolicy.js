@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, TextField, Button, CircularProgress } from '@mui/material';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
+import { POLICY_ROUTES } from "../../routes";
 
 function AddPolicyDialog({ open, onClose, onPolicyAdded }) {
     const { user } = useAuth(); // Get user from AuthContext
@@ -32,7 +33,7 @@ function AddPolicyDialog({ open, onClose, onPolicyAdded }) {
 
         try {
             const response = await axios.post(
-                'https://namami-infotech.com/LIT/src/policy/add_policy.php',
+                POLICY_ROUTES.ADD_POLICY,
                 {
                     subject: policyName, // Send as 'subject'
                     body: policyDescription, // Send as 'body'

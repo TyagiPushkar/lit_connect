@@ -1,6 +1,6 @@
 "use client"; // This directive is necessary for client-side React components in Next.js App Router
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -14,16 +14,12 @@ import {
   TableFooter,
   Button,
   TextField,
-  MenuItem,
   Grid,
-  FormControl,
-  InputLabel,
-  Select,
   Box,
   IconButton,
   Tooltip,
-  Chip,
   Typography,
+  CircularProgress,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -34,11 +30,44 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import * as XLSX from "xlsx";
+import { FEES_ROUTES } from "../../routes";
+
+const formatDateParam = (date) => {
+  if (!(date instanceof Date) || isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const formatDateTime = (datetime) => {
+  if (!datetime) return "-";
+  const dateObj = new Date(datetime);
+  if (isNaN(dateObj.getTime())) return "-";
+  const day = String(dateObj.getDate()).padStart(2, "0");
+  const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const year = dateObj.getFullYear();
+  const hours = String(dateObj.getHours()).padStart(2, "0");
+  const minutes = String(dateObj.getMinutes()).padStart(2, "0");
+  return `${day}/${month}/${year} ${hours}:${minutes}`;
+};
+
+const formatDate = (date) => {
+  if (!date) return "-";
+  const dateObj = new Date(date);
+  if (isNaN(dateObj.getTime())) return "-";
+  const day = String(dateObj.getDate()).padStart(2, "0");
+  const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const year = dateObj.getFullYear();
+  return `${day}/${month}/${year}`;
+};
 
 const VariableFeeStructureList = () => {
-  const [dialogOpen, setDialogOpen] = useState(false);
   const [structures, setStructures] = useState([]);
-  const [filteredStructures, setFilteredStructures] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [isServerPaginated, setIsServerPaginated] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [snackbarMessage, setSnackbarMessage] = useState("");
@@ -48,99 +77,77 @@ const VariableFeeStructureList = () => {
   // Filter states
   const [searchTerm, setSearchTerm] = useState("");
   const [remarksSearchTerm, setRemarksSearchTerm] = useState("");
-  const [particularFilter, setParticularFilter] = useState("");
-  const [paymentStatusFilter, setPaymentStatusFilter] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+  const [debouncedRemarksSearchTerm, setDebouncedRemarksSearchTerm] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
 
   useEffect(() => {
-    fetchFeeStructures();
-  }, []);
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm.trim());
+      setDebouncedRemarksSearchTerm(remarksSearchTerm.trim());
+      setPage(0);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchTerm, remarksSearchTerm]);
+
+  const buildFilterParams = useCallback(() => {
+    const params = {};
+    if (debouncedSearchTerm) params.search = debouncedSearchTerm;
+    if (debouncedRemarksSearchTerm) params.remarks = debouncedRemarksSearchTerm;
+    const fromStr = formatDateParam(fromDate);
+    const toStr = formatDateParam(toDate);
+    if (fromStr) params.from_date = fromStr;
+    if (toStr) params.to_date = toStr;
+    return params;
+  }, [debouncedSearchTerm, debouncedRemarksSearchTerm, fromDate, toDate]);
 
   useEffect(() => {
-    applyFilters();
-  }, [
-    structures,
-    searchTerm,
-    remarksSearchTerm,
-    particularFilter,
-    paymentStatusFilter,
-    fromDate,
-    toDate,
-  ]);
+    const controller = new AbortController();
 
-  const fetchFeeStructures = async () => {
-    try {
-      const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/fees/variable.php",
-      );
-      if (response.data.success) {
-        setStructures(response.data.data);
-      } else {
-        setSnackbarMessage(response.data.message);
+    const fetchFeeStructures = async () => {
+      setLoading(true);
+      try {
+        const params = {
+          ...buildFilterParams(),
+          page: page + 1,
+          limit: rowsPerPage,
+        };
+        const response = await axios.get(FEES_ROUTES.VARIABLE, {
+          params,
+          signal: controller.signal,
+        });
+        if (response.data.success) {
+          const rows = Array.isArray(response.data.data) ? response.data.data : [];
+          setStructures(rows);
+          if (response.data.pagination && typeof response.data.pagination.total === "number") {
+            setIsServerPaginated(true);
+            setTotalCount(response.data.pagination.total);
+          } else {
+            setIsServerPaginated(false);
+            setTotalCount(rows.length);
+          }
+        } else {
+          setSnackbarMessage(response.data.message || "Failed to fetch fee structures.");
+          setOpenSnackbar(true);
+        }
+      } catch (error) {
+        if (axios.isCancel(error) || error.name === "CanceledError") {
+          return;
+        }
+        setSnackbarMessage("Failed to fetch fee structures.");
         setOpenSnackbar(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    } catch (error) {
-      setSnackbarMessage("Failed to fetch fee structures.");
-      setOpenSnackbar(true);
-    }
-  };
+    };
 
-  const applyFilters = () => {
-    let filtered = [...structures];
+    fetchFeeStructures();
 
-    // Apply search filter (by student_id)
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter((item) =>
-        item.student_id?.toString().toLowerCase().includes(term),
-      );
-    }
-
-    // Apply remarks search filter
-    if (remarksSearchTerm) {
-      const term = remarksSearchTerm.toLowerCase();
-      filtered = filtered.filter(
-        (item) => item.remarks && item.remarks.toLowerCase().includes(term),
-      );
-    }
-
-    // Apply particular filter
-    if (particularFilter) {
-      filtered = filtered.filter(
-        (item) => item.particular && item.particular === particularFilter,
-      );
-    }
-
-    // Apply payment status filter
-    if (paymentStatusFilter) {
-      filtered = filtered.filter(
-        (item) =>
-          item.payment_status && item.payment_status === paymentStatusFilter,
-      );
-    }
-
-    // Apply date range filter (using DateTime field)
-    if (fromDate) {
-      filtered = filtered.filter((item) => {
-        if (!item.DateTime) return false;
-        const itemDate = new Date(item.DateTime);
-        return itemDate >= new Date(fromDate);
-      });
-    }
-    if (toDate) {
-      filtered = filtered.filter((item) => {
-        if (!item.DateTime) return false;
-        const itemDate = new Date(item.DateTime);
-        const endOfDay = new Date(toDate);
-        endOfDay.setHours(23, 59, 59, 999);
-        return itemDate <= endOfDay;
-      });
-    }
-
-    setFilteredStructures(filtered);
-    setPage(0); // Reset to first page when filters change
-  };
+    return () => controller.abort();
+  }, [page, rowsPerPage, buildFilterParams]);
 
   const handleChangePage = (event, newPage) => setPage(newPage);
   const handleChangeRowsPerPage = (event) => {
@@ -151,74 +158,67 @@ const VariableFeeStructureList = () => {
   const clearFilters = () => {
     setSearchTerm("");
     setRemarksSearchTerm("");
-    setParticularFilter("");
-    setPaymentStatusFilter("");
+    setDebouncedSearchTerm("");
+    setDebouncedRemarksSearchTerm("");
     setFromDate(null);
     setToDate(null);
+    setPage(0);
   };
 
-  const exportToExcel = () => {
-    // Prepare data for export
-    const dataForExport = filteredStructures.map((item) => ({
-      ID: item.id,
-      "Student ID": item.student_id,
-      Particular: item.particular,
-      Amount: item.amount,
-      // Paid: item.Paid,
-      "Date/Time": formatDateTime(item.DateTime),
-      // "Payment Status": item.payment_status,
-      "Paid Amount": item.paid_amount,
-      "Payment Date": formatDate(item.payment_date),
-      Remarks: item.remarks,
-    }));
+  const exportToExcel = async () => {
+    setExporting(true);
+    try {
+      const response = await axios.get(FEES_ROUTES.VARIABLE, {
+        params: {
+          ...buildFilterParams(),
+          export: 1,
+        },
+      });
 
-    // Create worksheet
-    const ws = XLSX.utils.json_to_sheet(dataForExport);
+      if (!response.data.success) {
+        setSnackbarMessage(response.data.message || "Failed to export records.");
+        setOpenSnackbar(true);
+        return;
+      }
 
-    // Create workbook
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Variable Fee Transactions");
+      const recordsToExport = Array.isArray(response.data.data) ? response.data.data : [];
+      if (recordsToExport.length === 0) {
+        setSnackbarMessage("No records found to export.");
+        setOpenSnackbar(true);
+        return;
+      }
 
-    // Generate file name with current date
-    const today = new Date();
-    const dateString = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
-    const fileName = `Variable_Fee_Transactions_${dateString}.xlsx`;
+      const dataForExport = recordsToExport.map((item) => ({
+        ID: item.id,
+        "Student ID": item.student_id,
+        Particular: item.particular,
+        Amount: item.amount,
+        "Date/Time": formatDateTime(item.DateTime),
+        "Paid Amount": item.paid_amount,
+        "Payment Date": formatDate(item.payment_date),
+        Remarks: item.remarks,
+      }));
 
-    // Export the file
-    XLSX.writeFile(wb, fileName);
+      const ws = XLSX.utils.json_to_sheet(dataForExport);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Variable Fee Transactions");
+
+      const today = new Date();
+      const dateString = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
+      const fileName = `Variable_Fee_Transactions_${dateString}.xlsx`;
+
+      XLSX.writeFile(wb, fileName);
+    } catch (error) {
+      setSnackbarMessage("Failed to export fee structures.");
+      setOpenSnackbar(true);
+    } finally {
+      setExporting(false);
+    }
   };
 
-  // Get unique values for filters
-  const uniqueParticulars = [
-    ...new Set(structures.map((item) => item.particular)),
-  ].filter(Boolean);
-
-  const paymentStatuses = ["paid", "unpaid"];
-
-  const formatDateTime = (datetime) => {
-    if (!datetime) return "-";
-    const dateObj = new Date(datetime);
-    const day = String(dateObj.getDate()).padStart(2, "0");
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const year = dateObj.getFullYear();
-    const hours = String(dateObj.getHours()).padStart(2, "0");
-    const minutes = String(dateObj.getMinutes()).padStart(2, "0");
-    return `${day}/${month}/${year} ${hours}:${minutes}`;
-  };
-
-  const formatDate = (date) => {
-    if (!date) return "-";
-    const dateObj = new Date(date);
-    const day = String(dateObj.getDate()).padStart(2, "0");
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const year = dateObj.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
-
-  const getStatusChip = (status) => {
-    const color = status === "paid" ? "success" : "error";
-    return <Chip label={status} color={color} size="small" />;
-  };
+  const displayedRows = isServerPaginated
+    ? structures
+    : structures.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -249,8 +249,9 @@ const VariableFeeStructureList = () => {
             <Button
               variant="contained"
               color="success"
-              startIcon={<DownloadIcon />}
+              startIcon={exporting ? <CircularProgress size={16} color="inherit" /> : <DownloadIcon />}
               onClick={exportToExcel}
+              disabled={exporting}
               sx={{
                 height: 40,
                 backgroundColor: "#2e7d32",
@@ -259,7 +260,7 @@ const VariableFeeStructureList = () => {
                 fontWeight: "medium",
               }}
             >
-              Export
+              {exporting ? "Exporting..." : "Export"}
             </Button>
             <Button
               variant="contained"
@@ -351,7 +352,10 @@ const VariableFeeStructureList = () => {
               <DatePicker
                 label="From Date"
                 value={fromDate}
-                onChange={(newValue) => setFromDate(newValue)}
+                onChange={(newValue) => {
+                  setFromDate(newValue);
+                  setPage(0);
+                }}
                 renderInput={(params) => (
                   <TextField {...params} fullWidth size="small" />
                 )}
@@ -363,7 +367,10 @@ const VariableFeeStructureList = () => {
               <DatePicker
                 label="To Date"
                 value={toDate}
-                onChange={(newValue) => setToDate(newValue)}
+                onChange={(newValue) => {
+                  setToDate(newValue);
+                  setPage(0);
+                }}
                 renderInput={(params) => (
                   <TextField {...params} fullWidth size="small" />
                 )}
@@ -421,9 +428,17 @@ const VariableFeeStructureList = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {filteredStructures
-                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                .map((row) => (
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
+                    <CircularProgress size={24} sx={{ color: "#CC7A00", mr: 1.5, verticalAlign: "middle" }} />
+                    <Typography component="span" variant="body2" color="text.secondary">
+                      Loading...
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ) : displayedRows.length > 0 ? (
+                displayedRows.map((row) => (
                   <TableRow key={row.id} hover>
                     <TableCell>{row.id}</TableCell>
                     <TableCell>{row.student_id}</TableCell>
@@ -436,10 +451,10 @@ const VariableFeeStructureList = () => {
                     <TableCell>{formatDate(row.payment_date)}</TableCell>
                     <TableCell>{row.remarks || "-"}</TableCell>
                   </TableRow>
-                ))}
-              {filteredStructures.length === 0 && (
+                ))
+              ) : (
                 <TableRow>
-                  <TableCell colSpan={10} align="center">
+                  <TableCell colSpan={8} align="center">
                     No records found
                   </TableCell>
                 </TableRow>
@@ -449,7 +464,7 @@ const VariableFeeStructureList = () => {
               <TableRow>
                 <TablePagination
                   rowsPerPageOptions={[5, 10, 15, 25]}
-                  count={filteredStructures.length}
+                  count={totalCount}
                   rowsPerPage={rowsPerPage}
                   page={page}
                   onPageChange={handleChangePage}

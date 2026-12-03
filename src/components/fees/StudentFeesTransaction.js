@@ -27,6 +27,7 @@ import PaymentDialog from "./PaymentDialog"
 import TransactionDialog from "./TransactionDialog"
 import { useAuth } from "../auth/AuthContext"
 import VariableFeesDialog from "./VariableFeesDialog"
+import { FEES_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 const StudentFeesTransaction = () => {
   const { user } = useAuth()
@@ -98,7 +99,7 @@ const StudentFeesTransaction = () => {
 
       // Fetch student data
       const studentRes = await axios.get(
-        `https://namami-infotech.com/LIT/src/students/get_student_id.php?StudentId=${studentId}`,
+        `${STUDENTS_ROUTES.GET_STUDENT_ID}?StudentId=${studentId}`,
       )
       if (studentRes.data.success && studentRes.data.data) {
         setStudentData(studentRes.data.data)
@@ -106,7 +107,7 @@ const StudentFeesTransaction = () => {
 
       // Fetch fees data
       const feesRes = await axios.get(
-        `https://namami-infotech.com/LIT/src/fees/get_student_fee_structure.php?StudentId=${studentId}`,
+        `${FEES_ROUTES.GET_STUDENT_FEE_STRUCTURE}?StudentId=${studentId}`,
       )
       if (feesRes.data.success && feesRes.data.data) {
         const fees = feesRes.data.data
@@ -118,7 +119,7 @@ const StudentFeesTransaction = () => {
         let studentTransactions = []
         try {
           const transRes = await axios.get(
-            `https://namami-infotech.com/LIT/src/fees/get_transaction_by_stuid.php?stu_id=${studentId}`,
+            `${FEES_ROUTES.GET_TRANSACTION_BY_STUID}?stu_id=${studentId}`,
           )
           if (transRes.data.success && Array.isArray(transRes.data.data)) {
             studentTransactions = transRes.data.data
@@ -155,7 +156,7 @@ const StudentFeesTransaction = () => {
               }
               try {
                 const res = await axios.get(
-                  `https://namami-infotech.com/LIT/src/fees/get_fee_transaction.php?id=${transactionId}`,
+                  `${FEES_ROUTES.GET_FEE_TRANSACTION}?id=${transactionId}`,
                 )
                 if (res.data.success && res.data.data) {
                   if (!statusMap[fee.id]) {
@@ -217,7 +218,7 @@ const StudentFeesTransaction = () => {
 
       // Fetch variable fees
       const variableRes = await axios.get(
-        `https://namami-infotech.com/LIT/src/fees/variable.php?student_id=${studentId}`,
+        `${FEES_ROUTES.VARIABLE}?student_id=${studentId}`,
       )
       if (variableRes.data.success && variableRes.data.data) {
         const unpaidVariableFees = variableRes.data.data.filter((vf) => !vf.Paid || vf.Paid === "0" || vf.Paid === "")
@@ -234,7 +235,7 @@ const StudentFeesTransaction = () => {
   const fetchPaidVariableFees = async () => {
     try {
       const res = await axios.get(
-        `https://namami-infotech.com/LIT/src/fees/get_variable_by_student_id.php?student_id=${studentId}`
+        `${FEES_ROUTES.GET_VARIABLE_BY_STUDENT_ID}?student_id=${studentId}`
       )
       if (res.data.success && res.data.data) {
         setPaidVariableFees(res.data.data)
@@ -275,7 +276,7 @@ const StudentFeesTransaction = () => {
     try {
       setLoading(true)
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/fees/edit_student_fee_structure.php",
+        FEES_ROUTES.EDIT_STUDENT_FEE_STRUCTURE,
         editFormData,
       )
       if (response.data.success) {

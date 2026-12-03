@@ -64,6 +64,7 @@ import { format, parseISO, isValid, differenceInDays } from "date-fns";
 import axios from "axios";
 import { useAuth } from "../auth/AuthContext";
 import ApplyLeave from "./ApplyLeave";
+import { EMPLOYEE_ROUTES, LEAVE_ROUTES } from "../../routes";
 
 // Enhanced Compact Stats Card Component
 const StatsCard = ({ icon, title, value, color, subtitle, trend }) => {
@@ -478,7 +479,7 @@ function ViewLeave() {
     const fetchEmployees = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/LIT/src/employee/list_employee.php",
+          EMPLOYEE_ROUTES.LIST_EMPLOYEE,
           {
             params: { Tenent_Id: user.tenent_id },
           },
@@ -516,7 +517,7 @@ function ViewLeave() {
       const params =
         user.role === "HR" ? { role: user.role } : { empId: user.emp_id };
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/leave/get_leave.php",
+        LEAVE_ROUTES.GET_LEAVE,
         {
           params,
         },
@@ -556,7 +557,7 @@ function ViewLeave() {
   const handleStatusChange = async (id, newStatus) => {
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/leave/approve_leave.php",
+        LEAVE_ROUTES.APPROVE_LEAVE,
         {
           id,
           status: newStatus,

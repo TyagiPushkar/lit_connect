@@ -17,6 +17,8 @@ import DownloadIcon from "@mui/icons-material/Download";
 import * as XLSX from "xlsx";
 import Swal from "sweetalert2";
 import ListPPTExam from "./ListPPTExam";
+import { REPORT_ROUTES } from "../../routes";
+import { useReportOptions } from "./useReportOptions";
 
 // Fields for each sub-category
 const WRITTEN_FIELDS = ["qa", "lr", "eng", "tech"];
@@ -36,6 +38,7 @@ function PPT() {
   const [date, setDate] = useState("");
   const [file, setFile] = useState(null);
   const [subCategory, setSubCategory] = useState("WRITTEN"); // default auto-selected
+  const { courses, semesters } = useReportOptions(course);
 
   const handleSubCategoryChange = (e, newVal) => {
     if (newVal !== null) {
@@ -84,7 +87,7 @@ function PPT() {
 
     try {
       const res = await fetch(
-        "https://namami-infotech.com/LIT/src/report/add_ppt_marks_prev.php",
+        REPORT_ROUTES.ADD_PPT_MARKS_PREV,
         {
           method: "POST",
           body: formData,
@@ -171,13 +174,24 @@ function PPT() {
             <Select
               value={course}
               label="Course"
-              onChange={(e) => setCourse(e.target.value)}
+              onChange={(e) => {
+                setCourse(e.target.value);
+                setSem("");
+              }}
             >
+<<<<<<< HEAD
               <MenuItem value="BSc. DS">BSc. DS</MenuItem>
               <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
               <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
               <MenuItem value="BCA">BCA</MenuItem>
                 <MenuItem value="+2">+2</MenuItem>
+=======
+              {courses.map((c) => (
+                <MenuItem key={c} value={c}>
+                  {c}
+                </MenuItem>
+              ))}
+>>>>>>> 82e19f6 (changes token)
             </Select>
           </FormControl>
         </Grid>
@@ -190,7 +204,7 @@ function PPT() {
               label="Semester"
               onChange={(e) => setSem(e.target.value)}
             >
-              {[1, 2, 3, 4, 5, 6].map((num) => (
+              {semesters.map((num) => (
                 <MenuItem key={num} value={num}>
                   {num}
                 </MenuItem>

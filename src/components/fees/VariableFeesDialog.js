@@ -31,6 +31,7 @@ import {
 import axios from "axios"
 import CloseIcon from "@mui/icons-material/Close"
 import { useAuth } from "../auth/AuthContext"
+import { FEES_ROUTES } from "../../routes";
 
 const VariableFeesDialog = ({ open, onClose, student, variableFees }) => {
 
@@ -79,7 +80,7 @@ const VariableFeesDialog = ({ open, onClose, student, variableFees }) => {
 
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/fees/write_off_variable.php",
+        FEES_ROUTES.WRITE_OFF_VARIABLE,
         {
           action: "write_off",
           student_id: student.StudentID,
@@ -143,7 +144,7 @@ const VariableFeesDialog = ({ open, onClose, student, variableFees }) => {
         variable_fee_details: JSON.stringify(variableFeeDetails),
       }
 
-      const res = await axios.post("https://namami-infotech.com/LIT/src/fees/pay_variable_fees.php", payload)
+      const res = await axios.post(FEES_ROUTES.PAY_VARIABLE_FEES, payload)
 
       if (res.data.success) {
         setSuccessMsg("Variable fees payment recorded successfully!")

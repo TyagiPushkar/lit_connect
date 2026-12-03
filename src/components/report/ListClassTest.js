@@ -24,6 +24,8 @@ import axios from "axios";
 import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import CancelIcon from "@mui/icons-material/Cancel";
+import { REPORT_ROUTES } from "../../routes";
+import { formatSubjectLabel, useReportOptions, useReportSubjects } from "./useReportOptions";
 
 function ListCBTExam({ setView }) {
   const [records, setRecords] = useState([]);
@@ -35,32 +37,19 @@ function ListCBTExam({ setView }) {
   const [sem, setSem] = useState("");
   const [Category, setCategory] = useState("");
   const [subject, setSubject] = useState("");
-  const [subjectsList, setSubjectsList] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [editRowId, setEditRowId] = useState(null);
   const [editedMarks, setEditedMarks] = useState("");
-
-  // Fetch subjects
-  useEffect(() => {
-    const fetchSubjects = async () => {
-      if (!course || !sem) return;
-      try {
-        const res = await fetch(
-          `https://namami-infotech.com/LIT/src/menu/subjects.php?Course=${course}&Sem=${sem}`,
-        );
-        const result = await res.json();
-        setSubjectsList(result.success ? result.data || [] : []);
-      } catch (err) {
-        console.error("Failed to fetch subjects", err);
-        setSubjectsList([]);
-      }
-    };
-    fetchSubjects();
-  }, [course, sem]);
+  const { courses, semesters } = useReportOptions(course);
+  const { subjectsList } = useReportSubjects(course, sem);
 
   // Fetch exam records
   useEffect(() => {
-    if (course && sem && subject) fetchRecords();
+    if (course && sem && subject) {
+      fetchRecords();
+    } else {
+      setRecords([]);
+    }
   }, [course, sem, subject, Category]);
 
   useEffect(() => {
@@ -71,7 +60,7 @@ function ListCBTExam({ setView }) {
     setLoading(true);
     try {
       const { data } = await axios.get(
-        "https://namami-infotech.com/LIT/src/report/list_class_test.php",
+        REPORT_ROUTES.LIST_CLASS_TEST,
         {
           params: {
             Course: course,
@@ -113,7 +102,7 @@ function ListCBTExam({ setView }) {
   const handleSave = async (rowId) => {
     try {
       const { data } = await axios.post(
-        "https://namami-infotech.com/LIT/src/report/edit_class_test.php",
+        REPORT_ROUTES.EDIT_CLASS_TEST,
         {
           Id: rowId,
           ObtainedMarks: editedMarks,
@@ -148,14 +137,26 @@ function ListCBTExam({ setView }) {
               <InputLabel>Course</InputLabel>
               <Select
                 value={course}
-                onChange={(e) => setCourse(e.target.value)}
+                onChange={(e) => {
+                  setCourse(e.target.value);
+                  setSem("");
+                  setSubject("");
+                }}
                 label="Course"
               >
+<<<<<<< HEAD
                 <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                 <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                 <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                 <MenuItem value="BCA">BCA</MenuItem>
                   <MenuItem value="+2">+2</MenuItem>
+=======
+                {courses.map((c) => (
+                  <MenuItem key={c} value={c}>
+                    {c}
+                  </MenuItem>
+                ))}
+>>>>>>> 82e19f6 (changes token)
               </Select>
             </FormControl>
           </Grid>
@@ -164,10 +165,13 @@ function ListCBTExam({ setView }) {
               <InputLabel>Semester</InputLabel>
               <Select
                 value={sem}
-                onChange={(e) => setSem(e.target.value)}
+                onChange={(e) => {
+                  setSem(e.target.value);
+                  setSubject("");
+                }}
                 label="Semester"
               >
-                {[1, 2, 3, 4, 5, 6].map((num) => (
+                {semesters.map((num) => (
                   <MenuItem key={num} value={num}>
                     {num}
                   </MenuItem>
@@ -186,7 +190,7 @@ function ListCBTExam({ setView }) {
               >
                 {subjectsList.map((subj, index) => (
                   <MenuItem key={index} value={subj.Subject}>
-                    {subj.Subject} ({subj.SubjectCode || "-"})
+                    {formatSubjectLabel(subj.Subject, subj.SubjectCode)}
                   </MenuItem>
                 ))}
               </Select>
@@ -255,7 +259,7 @@ function ListCBTExam({ setView }) {
                       <TableCell>{row.Course}</TableCell>
                       <TableCell>{row.Sem}</TableCell>
                       <TableCell>
-                        {row.Subject} ({row.SubjectCode || "-"})
+                        {formatSubjectLabel(row.Subject, row.SubjectCode)}
                       </TableCell>
                       <TableCell>{row.MaxMarks}</TableCell>
                       <TableCell>

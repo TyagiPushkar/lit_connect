@@ -7,39 +7,26 @@ import {
 import axios from 'axios';
 import DownloadIcon from '@mui/icons-material/Download';
 import * as XLSX from 'xlsx';
+import { MENU_ROUTES, REPORT_ROUTES } from "../../routes";
+import { formatSubjectLabel, useReportOptions } from "./useReportOptions";
 
 function PrincipalInternalExam() {
     const [course, setCourse] = useState('');
     const [sem, setSem] = useState('');
     const [loading, setLoading] = useState(false);
-    const [studentMap, setStudentMap] = useState({});
     const [subjects, setSubjects] = useState([]);
     const [pivoted, setPivoted] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
-
-    // Fetch student name map once
-    useEffect(() => {
-        const fetchStudents = async () => {
-            try {
-                const res = await axios.get('https://namami-infotech.com/LIT/src/students/get_student.php');
-                if (res.data.success) {
-                    const map = {};
-                    res.data.data.forEach(s => {
-                        map[String(s.StudentID).toLowerCase()] = s.CandidateName;
-                    });
-                    setStudentMap(map);
-                }
-            } catch (err) {
-                console.error('Failed to fetch students', err);
-            }
-        };
-        fetchStudents();
-    }, []);
+    const { courses, semesters, studentMap } = useReportOptions(course);
 
     // Fetch subjects, then fetch records per subject and pivot
     useEffect(() => {
-        if (!course || !sem) return;
+        if (!course || !sem) {
+            setPivoted([]);
+            setSubjects([]);
+            return;
+        }
         const fetchAll = async () => {
             setLoading(true);
             setPivoted([]);
@@ -47,7 +34,7 @@ function PrincipalInternalExam() {
             try {
                 // Step 1: get subject list for this course + sem
                 const subjRes = await fetch(
-                    `https://namami-infotech.com/LIT/src/menu/subjects.php?Course=${course}&Sem=${sem}`
+                    `${MENU_ROUTES.SUBJECTS}?Course=${encodeURIComponent(course)}&Sem=${encodeURIComponent(sem)}`
                 );
                 const subjData = await subjRes.json();
                 if (!subjData.success || !subjData.data?.length) {
@@ -60,7 +47,7 @@ function PrincipalInternalExam() {
                 // Step 2: fetch marks for every subject in parallel
                 const results = await Promise.all(
                     subjectNames.map(subj =>
-                        axios.get('https://namami-infotech.com/LIT/src/report/list_internal_exam.php', {
+                        axios.get(REPORT_ROUTES.LIST_INTERNAL_EXAM, {
                             params: { Course: course, Sem: sem, Subject: subj }
                         })
                     )
@@ -144,11 +131,17 @@ function PrincipalInternalExam() {
                 <Grid item xs={12} sm={6} md={3}>
                     <FormControl fullWidth size="small">
                         <InputLabel>Course</InputLabel>
-                        <Select value={course} onChange={(e) => setCourse(e.target.value)} label="Course">
-                            <MenuItem value="BSc. DS">BSc. DS</MenuItem>
-                            <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
-                            <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
-                            <MenuItem value="BCA">BCA</MenuItem>
+                        <Select
+                            value={course}
+                            onChange={(e) => {
+                                setCourse(e.target.value);
+                                setSem('');
+                            }}
+                            label="Course"
+                        >
+                            {courses.map((c) => (
+                                <MenuItem key={c} value={c}>{c}</MenuItem>
+                            ))}
                         </Select>
                     </FormControl>
                 </Grid>
@@ -156,7 +149,7 @@ function PrincipalInternalExam() {
                     <FormControl fullWidth size="small">
                         <InputLabel>Semester</InputLabel>
                         <Select value={sem} onChange={(e) => setSem(e.target.value)} label="Semester">
-                            {[1, 2, 3, 4, 5, 6].map(num => (
+                            {semesters.map(num => (
                                 <MenuItem key={num} value={num}>{num}</MenuItem>
                             ))}
                         </Select>
@@ -179,7 +172,7 @@ function PrincipalInternalExam() {
                                     <TableCell sx={{ color: '#fff', whiteSpace: 'nowrap' }}>Course</TableCell>
                                     <TableCell sx={{ color: '#fff', whiteSpace: 'nowrap' }}>Semester</TableCell>
                                     {subjects.map(s => (
-                                        <TableCell key={s.Subject} sx={{ color: '#fff', whiteSpace: 'nowrap' }}>{s.Subject} ({s.SubjectCode || '-'})</TableCell>
+                                        <TableCell key={s.Subject} sx={{ color: '#fff', whiteSpace: 'nowrap' }}>{formatSubjectLabel(s.Subject, s.SubjectCode)}</TableCell>
                                     ))}
                                 </TableRow>
                             </TableHead>

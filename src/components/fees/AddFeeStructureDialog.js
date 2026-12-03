@@ -4,6 +4,7 @@ import {
     TextField, Button, Snackbar
 } from '@mui/material';
 import axios from 'axios';
+import { FEES_ROUTES } from "../../routes";
 
 const AddFeeStructureDialog = ({ open, onClose, onSuccess }) => {
     const [formData, setFormData] = useState({
@@ -37,7 +38,7 @@ const AddFeeStructureDialog = ({ open, onClose, onSuccess }) => {
         }
 
         try {
-            const res = await axios.post('https://namami-infotech.com/LIT/src/fees/add_fee_structure.php', {
+            const res = await axios.post(FEES_ROUTES.ADD_FEE_STRUCTURE, {
                 ...formData,
                 installment: parseInt(installment),
                 tution_fees: parseInt(tution_fees),
@@ -74,9 +75,10 @@ const AddFeeStructureDialog = ({ open, onClose, onSuccess }) => {
                     <TextField
                         label="Due Date"
                         name="due_date"
-                        type="text"
+                        type="date"
                         value={formData.due_date}
                         onChange={handleChange}
+                        InputLabelProps={{ shrink: true }}
                         fullWidth
                         margin="normal"
                     />

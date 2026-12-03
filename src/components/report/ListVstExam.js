@@ -22,6 +22,8 @@ import {
 import axios from "axios";
 import EditIcon from "@mui/icons-material/Edit";
 import IconButton from "@mui/material/IconButton";
+import { REPORT_ROUTES } from "../../routes";
+import { formatSubjectLabel, useReportOptions, useReportSubjects } from "./useReportOptions";
 
 function ListVstExam({ setView }) {
   const [records, setRecords] = useState([]);
@@ -32,36 +34,19 @@ function ListVstExam({ setView }) {
   const [course, setCourse] = useState("");
   const [sem, setSem] = useState("");
   const [subject, setSubject] = useState("");
-  const [subjectsList, setSubjectsList] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [editId, setEditId] = useState(null);
   const [editValue, setEditValue] = useState("");
-
-  // Fetch subjects based on Course & Sem
-  useEffect(() => {
-    const fetchSubjects = async () => {
-      if (!course || !sem) return;
-      try {
-        const res = await fetch(
-          `https://namami-infotech.com/LIT/src/menu/subjects.php?Course=${course}&Sem=${sem}`,
-        );
-        const result = await res.json();
-        if (result.success) {
-          setSubjectsList(result.data || []);
-        } else {
-          setSubjectsList([]);
-        }
-      } catch (err) {
-        console.error("Failed to fetch subjects", err);
-        setSubjectsList([]);
-      }
-    };
-    fetchSubjects();
-  }, [course, sem]);
+  const { courses, semesters } = useReportOptions(course);
+  const { subjectsList } = useReportSubjects(course, sem);
 
   // Fetch exam records
   useEffect(() => {
-    if (course && sem && subject) fetchRecords();
+    if (course && sem && subject) {
+      fetchRecords();
+    } else {
+      setRecords([]);
+    }
   }, [course, sem, subject]);
 
   // Search filter
@@ -73,7 +58,7 @@ function ListVstExam({ setView }) {
     setLoading(true);
     try {
       const { data } = await axios.get(
-        "https://namami-infotech.com/LIT/src/report/list_vst_exam.php",
+        REPORT_ROUTES.LIST_VST_EXAM,
         {
           params: { Course: course, Sem: sem, Subject: subject },
         },
@@ -101,7 +86,7 @@ function ListVstExam({ setView }) {
   const handleSaveMarks = async (id) => {
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/LIT/src/report/edit_vst.php",
+        REPORT_ROUTES.EDIT_VST,
         {
           Id: id,
           ObtainedMarks: editValue,
@@ -136,14 +121,26 @@ function ListVstExam({ setView }) {
               <InputLabel>Course</InputLabel>
               <Select
                 value={course}
-                onChange={(e) => setCourse(e.target.value)}
+                onChange={(e) => {
+                  setCourse(e.target.value);
+                  setSem("");
+                  setSubject("");
+                }}
                 label="Course"
               >
+<<<<<<< HEAD
                 <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                 <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                 <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                 <MenuItem value="BCA">BCA</MenuItem>
                   <MenuItem value="+2">+2</MenuItem>
+=======
+                {courses.map((c) => (
+                  <MenuItem key={c} value={c}>
+                    {c}
+                  </MenuItem>
+                ))}
+>>>>>>> 82e19f6 (changes token)
               </Select>
             </FormControl>
           </Grid>
@@ -152,10 +149,13 @@ function ListVstExam({ setView }) {
               <InputLabel>Semester</InputLabel>
               <Select
                 value={sem}
-                onChange={(e) => setSem(e.target.value)}
+                onChange={(e) => {
+                  setSem(e.target.value);
+                  setSubject("");
+                }}
                 label="Semester"
               >
-                {[1, 2, 3, 4, 5, 6].map((num) => (
+                {semesters.map((num) => (
                   <MenuItem key={num} value={num}>
                     {num}
                   </MenuItem>
@@ -174,7 +174,7 @@ function ListVstExam({ setView }) {
               >
                 {subjectsList.map((subj, index) => (
                   <MenuItem key={index} value={subj.Subject}>
-                    {subj.Subject} ({subj.SubjectCode || '-'})
+                    {formatSubjectLabel(subj.Subject, subj.SubjectCode)}
                   </MenuItem>
                 ))}
               </Select>
@@ -235,7 +235,7 @@ function ListVstExam({ setView }) {
                       <TableCell>{row.StudId}</TableCell>
                       <TableCell>{row.Course}</TableCell>
                       <TableCell>{row.Sem}</TableCell>
-                      <TableCell>{row.Subject} ({row.SubjectCode || '-'})</TableCell>
+                      <TableCell>{formatSubjectLabel(row.Subject, row.SubjectCode)}</TableCell>
                       <TableCell>{row.MaxMarks}</TableCell>
                       <TableCell>
                         {editId === row.Id ? (

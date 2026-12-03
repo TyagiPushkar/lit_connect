@@ -28,6 +28,8 @@ import DownloadIcon from "@mui/icons-material/Download";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useAuth } from "../auth/AuthContext";
+import { REPORT_ROUTES } from "../../routes";
+import { formatSubjectLabel, useReportOptions, useReportSubjects } from "./useReportOptions";
 
 function ListSkillsGrade({ setView }) {
     const { user } = useAuth();
@@ -41,61 +43,21 @@ function ListSkillsGrade({ setView }) {
     const [course, setCourse] = useState("");
     const [sem, setSem] = useState("");
     const [subject, setSubject] = useState("");
-    const [subjectsList, setSubjectsList] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
-    const [studentMap, setStudentMap] = useState({});
+    const { courses, semesters, studentMap } = useReportOptions(course);
+    const { subjectsList } = useReportSubjects(course, sem);
 
     // Per-row edit state
     const [editId, setEditId] = useState(null);
     const [editGrade, setEditGrade] = useState("");
 
-    // Fetch student name map for Principal view
-    useEffect(() => {
-        if (!isPrincipal) return;
-        const fetchStudents = async () => {
-            try {
-                const res = await axios.get(
-                    "https://namami-infotech.com/LIT/src/students/get_student.php",
-                );
-                if (res.data.success) {
-                    const map = {};
-                    res.data.data.forEach((s) => {
-                        map[String(s.StudentID).toLowerCase()] = s.CandidateName;
-                    });
-                    setStudentMap(map);
-                }
-            } catch (err) {
-                console.error("Failed to fetch students", err);
-            }
-        };
-        fetchStudents();
-    }, [isPrincipal]);
-
-    // Fetch subjects based on Course & Sem
-    useEffect(() => {
-        const fetchSubjects = async () => {
-            if (!course || !sem) return;
-            try {
-                const res = await fetch(
-                    `https://namami-infotech.com/LIT/src/menu/subjects.php?Course=${course}&Sem=${sem}`,
-                );
-                const result = await res.json();
-                if (result.success) {
-                    setSubjectsList(result.data || []);
-                } else {
-                    setSubjectsList([]);
-                }
-            } catch (err) {
-                console.error("Failed to fetch subjects", err);
-                setSubjectsList([]);
-            }
-        };
-        fetchSubjects();
-    }, [course, sem]);
-
     // Fetch records when course, sem, subject are selected
     useEffect(() => {
-        if (course && sem && subject) fetchRecords();
+        if (course && sem && subject) {
+            fetchRecords();
+        } else {
+            setRecords([]);
+        }
     }, [course, sem, subject]);
 
     // Search filter
@@ -107,7 +69,7 @@ function ListSkillsGrade({ setView }) {
         setLoading(true);
         try {
             const { data } = await axios.get(
-                "https://namami-infotech.com/LIT/src/report/list_skills_grade.php",
+                REPORT_ROUTES.LIST_SKILLS_GRADE,
                 { params: { Course: course, Sem: sem, Subject: subject } },
             );
             if (data.success) setRecords(data.data);
@@ -143,7 +105,7 @@ function ListSkillsGrade({ setView }) {
     const handleSave = async (id) => {
         try {
             const response = await axios.post(
-                "https://namami-infotech.com/LIT/src/report/edit_skills_grade.php",
+                REPORT_ROUTES.EDIT_SKILLS_GRADE,
                 { Id: id, Grade: editGrade },
             );
 
@@ -186,7 +148,7 @@ function ListSkillsGrade({ setView }) {
 
         const head = [["Student Name", "Student ID", "Course", "Semester", "Subject", "Grade"]];
         const body = filteredRecords.map((row) => [
-            studentMap[String(row.StudId)] || "-",
+            studentMap[String(row.StudId).toLowerCase()] || "-",
             row.StudId,
             row.Course,
             row.Sem,
@@ -241,14 +203,26 @@ function ListSkillsGrade({ setView }) {
                             <InputLabel>Course</InputLabel>
                             <Select
                                 value={course}
-                                onChange={(e) => setCourse(e.target.value)}
+                                onChange={(e) => {
+                                    setCourse(e.target.value);
+                                    setSem("");
+                                    setSubject("");
+                                }}
                                 label="Course"
                             >
+<<<<<<< HEAD
                                 <MenuItem value="BSc. DS">BSc. DS</MenuItem>
                                 <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
                                 <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
                                 <MenuItem value="BCA">BCA</MenuItem>
                                     <MenuItem value="+2">+2</MenuItem>
+=======
+                                {courses.map((c) => (
+                                    <MenuItem key={c} value={c}>
+                                        {c}
+                                    </MenuItem>
+                                ))}
+>>>>>>> 82e19f6 (changes token)
                             </Select>
                         </FormControl>
                     </Grid>
@@ -257,10 +231,13 @@ function ListSkillsGrade({ setView }) {
                             <InputLabel>Semester</InputLabel>
                             <Select
                                 value={sem}
-                                onChange={(e) => setSem(e.target.value)}
+                                onChange={(e) => {
+                                    setSem(e.target.value);
+                                    setSubject("");
+                                }}
                                 label="Semester"
                             >
-                                {[1, 2, 3, 4, 5, 6].map((num) => (
+                                {semesters.map((num) => (
                                     <MenuItem key={num} value={num}>
                                         {num}
                                     </MenuItem>
@@ -279,7 +256,7 @@ function ListSkillsGrade({ setView }) {
                             >
                                 {subjectsList.map((subj, index) => (
                                     <MenuItem key={index} value={subj.Subject}>
-                                        {subj.Subject} ({subj.SubjectCode || "-"})
+                                        {formatSubjectLabel(subj.Subject, subj.SubjectCode)}
                                     </MenuItem>
                                 ))}
                             </Select>
@@ -329,7 +306,7 @@ function ListSkillsGrade({ setView }) {
                                             <TableRow key={row.Id}>
                                                 {isPrincipal ? (
                                                     <TableCell>
-                                                        {studentMap[String(row.StudId)] || "—"}
+                                                        {studentMap[String(row.StudId).toLowerCase()] || "—"}
                                                     </TableCell>
                                                 ) : (
                                                     <TableCell>
@@ -364,7 +341,7 @@ function ListSkillsGrade({ setView }) {
                                                 <TableCell>{row.Course}</TableCell>
                                                 <TableCell>{row.Sem}</TableCell>
                                                 <TableCell>
-                                                    {row.Subject} ({row.SubjectCode || "-"})
+                                                    {formatSubjectLabel(row.Subject, row.SubjectCode)}
                                                 </TableCell>
                                                 <TableCell>
                                                     {isEditing ? (

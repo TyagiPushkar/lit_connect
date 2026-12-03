@@ -9,7 +9,6 @@ import {
     Paper,
     TextField,
     Button,
-    FormControl,
     // InputLabel,
     // Select,
     // MenuItem,
@@ -28,6 +27,7 @@ import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 // import VisitMap from './VisitMap';
 import { useNavigate } from 'react-router-dom';
+import { EMPLOYEE_ROUTES, VISIT_ROUTES } from "../../routes";
 
 function VisitTable() {
     const [visits, setVisits] = useState([]);
@@ -54,7 +54,7 @@ function VisitTable() {
         if (user.role === 'Admin') {
             const fetchEmployees = async () => {
                 try {
-                    const response = await axios.get(`https://namami-infotech.com/LIT/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`);
+                    const response = await axios.get(`${EMPLOYEE_ROUTES.LIST_EMPLOYEE}?Tenent_Id=${user.tenent_id}`);
                     
                     if (response.data.success) {
                         setEmployees(response.data.data);
@@ -82,7 +82,7 @@ function VisitTable() {
         setNoData(false);
         try {
             const formattedDate = selectedDate.toISOString().substr(0, 10);
-            const url = `https://namami-infotech.com/LIT/src/visit/view_visit.php?empId=${selectedEmpId}&date=${formattedDate}`;
+            const url = `${VISIT_ROUTES.VIEW_VISIT}?empId=${selectedEmpId}&date=${formattedDate}`;
             
             const response = await axios.get(url);
             if (response.data.success && response.data.data.length > 0) {
@@ -114,7 +114,7 @@ function VisitTable() {
    
 const handleViewImage = async (visitId) => {
         try {
-            const response = await axios.get(`https://namami-infotech.com/LIT/src/visit/view_one_visit.php?visit_id=${visitId}`);
+            const response = await axios.get(`${VISIT_ROUTES.VIEW_ONE_VISIT}?visit_id=${visitId}`);
             const base64Data = response.data.data[0].Attachment;
             setImageData(`data:image/jpeg;base64,${base64Data}`);
             setRotation(0);
@@ -158,58 +158,74 @@ const handleViewImage = async (visitId) => {
 
     return (
         <>
-            <div style={{display:'flex', justifyContent:"space-between"}}>
-            <div style={{display:'flex', gap:'10px'}}>
-            {user.role === 'Admin' && (
-                <FormControl variant="outlined" sx={{ mb: 2, width: "200px" }}>
-                    
-                            <Autocomplete
-                                          options={employees}
-                                          getOptionLabel={(option) => `${option.Name} (${option.EmpId})`}
-                                          value={
-                                            employees.find((emp) => emp.EmpId === selectedEmpId) || null
-                                          }
-                                         onChange={(event, newValue) => {
-                                           setSelectedEmpId(newValue ? newValue.EmpId : ""); // Update selected employee
-                                         }}
-                                          renderInput={(params) => (
-                                            <TextField
-                                              {...params}
-                                              label="Select Employee"
-                                              variant="outlined"
-                                              sx={{ width: "200px", mb: 0 }}
-                                            />
-                                          )}
-                                          sx={{ width: "200px", mb: 0 }}
-                                        />
-                </FormControl>
-            )}
-            
-            <TextField
-                type="date"
-                value={selectedDate.toISOString().substr(0, 10)}
-                onChange={handleDateChange}
-                variant="outlined"
-            />
-            <Button
-                variant="contained"
-                style={{ marginBottom: 20, backgroundColor: "#CC7A00", color: "white" }}
-                onClick={fetchVisits}
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 1.5,
+                    mb: 2,
+                    flexShrink: 0,
+                }}
             >
-                Go
-            </Button>
+                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+                    {user.role === 'Admin' && (
+                        <Autocomplete
+                            size="small"
+                            options={employees}
+                            getOptionLabel={(option) => `${option.Name} (${option.EmpId})`}
+                            value={
+                                employees.find((emp) => emp.EmpId === selectedEmpId) || null
+                            }
+                            onChange={(event, newValue) => {
+                                setSelectedEmpId(newValue ? newValue.EmpId : ""); // Update selected employee
+                            }}
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    label="Select Employee"
+                                    variant="outlined"
+                                />
+                            )}
+                            sx={{ width: 220 }}
+                        />
+                    )}
 
-                </div>
-                <div>
+                    <TextField
+                        type="date"
+                        size="small"
+                        value={selectedDate.toISOString().substr(0, 10)}
+                        onChange={handleDateChange}
+                        variant="outlined"
+                    />
                     <Button
-                variant="contained"
-                style={{ marginBottom: 20, backgroundColor: "#CC7A00", color: "white" }}
-                onClick={planVisit}
-            >
-                Plan Visits
-            </Button>
-                </div>
-                </div>
+                        variant="contained"
+                        sx={{
+                            backgroundColor: "#CC7A00",
+                            "&:hover": { backgroundColor: "#b36b00" },
+                            color: "white",
+                            height: 40,
+                        }}
+                        onClick={fetchVisits}
+                    >
+                        Go
+                    </Button>
+                </Box>
+
+                <Button
+                    variant="contained"
+                    sx={{
+                        backgroundColor: "#CC7A00",
+                        "&:hover": { backgroundColor: "#b36b00" },
+                        color: "white",
+                        height: 40,
+                    }}
+                    onClick={planVisit}
+                >
+                    Plan Visits
+                </Button>
+            </Box>
           
             {/* <Button
                 variant="contained"

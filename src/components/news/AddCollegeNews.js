@@ -4,6 +4,7 @@ import {
   Button, Snackbar, Alert,Typography
 } from '@mui/material';
 import axios from 'axios';
+import { NOTIFICATION_ROUTES } from "../../routes";
 
 function AddCollegeNews({ open, onClose, onSuccess }) {
   const [title, setTitle] = useState('');
@@ -27,7 +28,7 @@ function AddCollegeNews({ open, onClose, onSuccess }) {
 
     try {
       const response = await axios.post(
-        'https://namami-infotech.com/LIT/src/notification/add_college_news.php',
+        NOTIFICATION_ROUTES.ADD_COLLEGE_NEWS,
         formData
       );
 

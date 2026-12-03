@@ -32,6 +32,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import * as XLSX from "xlsx";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { FEES_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
 const VariableFeeManager = () => {
   const [students, setStudents] = useState([]);
@@ -57,7 +58,7 @@ const VariableFeeManager = () => {
   const fetchStudents = async () => {
     try {
       const response = await axios.get(
-        "https://namami-infotech.com/LIT/src/students/get_student.php",
+        STUDENTS_ROUTES.GET_STUDENT,
       );
       if (response.data.success) {
         setStudents(response.data.data);
@@ -70,7 +71,7 @@ const VariableFeeManager = () => {
   const fetchVariableFees = async (studentId) => {
     try {
       const res = await axios.get(
-        `https://namami-infotech.com/LIT/src/fees/variable.php?student_id=${studentId}`,
+        `${FEES_ROUTES.VARIABLE}?student_id=${studentId}`,
       );
       if (res.data.success) {
         setVariableFees(res.data.data);
@@ -92,7 +93,7 @@ const VariableFeeManager = () => {
 
     try {
       const res = await axios.post(
-        "https://namami-infotech.com/LIT/src/fees/variable.php",
+        FEES_ROUTES.VARIABLE,
         {
           student_id: selectedStudent.StudentID,
           particular,
@@ -143,7 +144,7 @@ const VariableFeeManager = () => {
 
     try {
       const res = await axios.post(
-        "https://namami-infotech.com/LIT/src/fees/variable.php",
+        FEES_ROUTES.VARIABLE,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -201,7 +202,7 @@ const VariableFeeManager = () => {
           allRecords = variableFees;
         } else {
           const res = await axios.get(
-            `https://namami-infotech.com/LIT/src/fees/variable.php?student_id=${selectedStudent.StudentID}`,
+            `${FEES_ROUTES.VARIABLE}?student_id=${selectedStudent.StudentID}`,
           );
           if (res.data.success && Array.isArray(res.data.data)) {
             allRecords = res.data.data;
@@ -210,7 +211,7 @@ const VariableFeeManager = () => {
       } else {
         // Default: fetch all variable fee data from the system
         const res = await axios.get(
-          "https://namami-infotech.com/LIT/src/fees/variable.php",
+          FEES_ROUTES.VARIABLE,
         );
         if (res.data.success && Array.isArray(res.data.data)) {
           allRecords = res.data.data;
@@ -351,10 +352,10 @@ const VariableFeeManager = () => {
           mb: 1.5,
         }}
       >
-        <Typography variant="h5" sx={{ fontWeight: 700, color: "#1a1a1a" }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#CC7A00', }}>
           Variable Fee
         </Typography>
-
+ 
         {/* Template & Upload Controls */}
         <Box
           sx={{

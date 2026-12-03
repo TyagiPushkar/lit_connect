@@ -11,6 +11,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import { REPORT_ROUTES } from "../../routes";
 
 const fetchJSON = async (url) => {
   const res = await fetch(url, {
@@ -52,7 +53,7 @@ const headerCellSx = {
 export default function SkillsGrade({ studentId, course, semester }) {
   const { data: skills = [], isLoading } = useSWR(
     studentId && course && semester
-      ? `https://namami-infotech.com/LIT/src/report/skill_exam_report.php?StudId=${encodeURIComponent(
+      ? `${REPORT_ROUTES.SKILL_EXAM_REPORT}?StudId=${encodeURIComponent(
           studentId,
         )}&Course=${encodeURIComponent(
           course,

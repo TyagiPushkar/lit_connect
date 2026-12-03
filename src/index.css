@@ -20,18 +20,20 @@ main:not(.scrollable-y) {
   flex-direction: column !important;
   height: 100vh !important;
   overflow: hidden !important;
-  min-width: 0 !important; /* Prevent horizontal expansion under sidebar */
+  min-width: 0 !important;
+  /* Prevent horizontal expansion under sidebar */
 }
 
 /* Page wrapper container */
-main:not(.scrollable-y) > div {
+main:not(.scrollable-y)>div {
   flex-grow: 1 !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
   padding: 8px !important;
   margin-top: 0 !important;
-  min-width: 0 !important; /* Prevent horizontal expansion */
+  min-width: 0 !important;
+  /* Prevent horizontal expansion */
 }
 
 /* 2. Flex grow chain for all ancestors of any TableContainer */
@@ -40,12 +42,13 @@ main div:not(#reportCard):not(#reportCard *):has(.MuiTableContainer-root) {
   flex-direction: column !important;
   flex-grow: 1 !important;
   min-height: 0 !important;
-  min-width: 0 !important; /* Prevent horizontal expansion */
+  min-width: 0 !important;
+  /* Prevent horizontal expansion */
 }
 
 /* Prevent non-table items in the flex chain from shrinking */
-.MuiGrid-root, 
-.MuiPaper-root:not(.MuiTableContainer-root), 
+.MuiGrid-root,
+.MuiPaper-root:not(.MuiTableContainer-root),
 .MuiAppBar-root,
 header {
   flex-shrink: 0 !important;
@@ -55,16 +58,19 @@ header {
 .MuiTableContainer-root {
   flex-grow: 1 !important;
   overflow-y: auto !important;
-  overflow-x: auto !important; /* Horizontal scroll for columns */
+  overflow-x: auto !important;
+  /* Horizontal scroll for columns */
   min-height: 0 !important;
-  width: 100% !important; /* Bind width to parent container */
+  width: 100% !important;
+  /* Bind width to parent container */
 }
 
 /* Direct container parent of TableContainer to prevent horizontal expansion */
 div:not(#reportCard):not(#reportCard *):has(> .MuiTableContainer-root) {
   width: 100% !important;
   min-width: 0 !important;
-  overflow: hidden !important; /* Only TableContainer itself should scroll */
+  overflow: hidden !important;
+  /* Only TableContainer itself should scroll */
 }
 
 /* 4. Sticky Header with Gold Background & White Text */

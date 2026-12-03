@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 import { LibraryBooks } from '@mui/icons-material';
 import axios from 'axios';
+import { LIBRARY_ROUTES } from "../../routes";
 
 const IssueBookDialog = ({ open, onClose, onSuccess, course, StudentId }) => {
     const [books, setBooks] = useState([]);
@@ -40,7 +41,7 @@ const IssueBookDialog = ({ open, onClose, onSuccess, course, StudentId }) => {
     const fetchBooks = async () => {
         setLoading(true);
         try {
-            const res = await axios.get(`https://namami-infotech.com/LIT/src/library/get_sem_books.php?course=${course}`);
+            const res = await axios.get(`${LIBRARY_ROUTES.GET_SEM_BOOKS}?course=${course}`);
             if (res.data.success) {
                 setBooks(res.data.data);
             } else {
@@ -56,7 +57,7 @@ const IssueBookDialog = ({ open, onClose, onSuccess, course, StudentId }) => {
     const fetchAvailableBooks = async (bookTitle) => {
         const encodedTitle = encodeURIComponent(bookTitle);
         try {
-            const res = await axios.get(`https://namami-infotech.com/LIT/src/library/get_available_books.php?title=${encodedTitle}`);
+            const res = await axios.get(`${LIBRARY_ROUTES.GET_AVAILABLE_BOOKS}?title=${encodedTitle}`);
             if (res.data.success && res.data.data.length > 0) {
                 setAvailableBooksMap(prev => ({
                     ...prev,
@@ -136,7 +137,7 @@ const IssueBookDialog = ({ open, onClose, onSuccess, course, StudentId }) => {
 
         try {
             setLoading(true);
-            const res = await axios.post('https://namami-infotech.com/LIT/src/library/issue_book.php', payload);
+            const res = await axios.post(LIBRARY_ROUTES.ISSUE_BOOK, payload);
             
             if (res.data.success) {
                 setSnackbar({ open: true, message: 'Books issued successfully!' });

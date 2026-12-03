@@ -18,6 +18,7 @@ import { useNavigate } from "react-router-dom";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import * as XLSX from "xlsx";
 import { Button } from "@mui/material";
+import { STUDENTS_ROUTES } from "../../routes";
 
 function AdmissionList() {
   const [tempRecords, setTempRecords] = useState([]);
@@ -35,7 +36,7 @@ function AdmissionList() {
     const fetchTempData = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/LIT/src/students/get_temp.php",
+          STUDENTS_ROUTES.GET_TEMP,
         );
         if (response.data.success) {
           setTempRecords(response.data.data);
