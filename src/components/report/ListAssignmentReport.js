@@ -66,14 +66,6 @@ function ListAssignmentReport() {
             <Box display="flex" justifyContent="space-between" flexWrap="wrap" alignItems="center" mb={2} gap={2}>
                 <FormControl sx={{ minWidth: 150 }} size='small'>
                     <InputLabel>Course</InputLabel>
-<<<<<<< HEAD
-                    <Select value={course} onChange={(e) => setCourse(e.target.value)} label="Course">
-                        <MenuItem value="BSc. DS">BSc. DS</MenuItem>
-                                                    <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
-                                                    <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
-                                                    <MenuItem value="BCA">BCA</MenuItem>
-    <MenuItem value="+2">+2</MenuItem>
-=======
                     <Select
                         value={course}
                         onChange={(e) => {
@@ -85,7 +77,6 @@ function ListAssignmentReport() {
                         {courses.map((c) => (
                             <MenuItem key={c} value={c}>{c}</MenuItem>
                         ))}
->>>>>>> 82e19f6 (changes token)
                     </Select>
                 </FormControl>
                 <FormControl sx={{ minWidth: 150 }} size='small'>

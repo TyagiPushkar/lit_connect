@@ -212,19 +212,11 @@ function ListSemesterExam({ setView }) {
                                 }}
                                 label="Course"
                             >
-<<<<<<< HEAD
-                                <MenuItem value="BSc. DS">BSc. DS</MenuItem>
-                                <MenuItem value="BSc. CS(H)">BSc. CS(H)</MenuItem>
-                                <MenuItem value="BSc. ITM(H)">BSc. ITM(H)</MenuItem>
-                                <MenuItem value="BCA">BCA</MenuItem>
-                                    <MenuItem value="+2">+2</MenuItem>
-=======
                                 {courses.map((c) => (
                                     <MenuItem key={c} value={c}>
                                         {c}
                                     </MenuItem>
                                 ))}
->>>>>>> 82e19f6 (changes token)
                             </Select>
                         </FormControl>
                     </Grid>
