@@ -76,6 +76,7 @@ const OtherFeesTransaction = () => {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [modeFilter, setModeFilter] = useState("");
+  const [modeIdFilter, setModeIdFilter] = useState("");
 const [remarkFilter, setRemarkFilter] = useState("");
   // Static options
   // const particularOptions = ["Exam Fees", "Other"];
@@ -103,7 +104,7 @@ const [remarkFilter, setRemarkFilter] = useState("");
 
   useEffect(() => {
     applyFilters();
-  }, [transactions, searchTerm, particularFilter, categoryFilter, sessionFilter, fromDate, toDate, modeFilter, remarkFilter]);
+  }, [transactions, searchTerm, particularFilter, categoryFilter, sessionFilter, fromDate, toDate, modeFilter, modeIdFilter, remarkFilter]);
 
   const fetchOtherFeesTransactions = async () => {
     try {
@@ -241,6 +242,13 @@ const [remarkFilter, setRemarkFilter] = useState("");
     );
   }
 
+  if (modeIdFilter) {
+    const term = modeIdFilter.toLowerCase();
+    filtered = filtered.filter(
+      (item) => item.ModeId && item.ModeId.toString().toLowerCase().includes(term)
+    );
+  }
+
   if (remarkFilter) {
     filtered = filtered.filter(
       (item) => item.Remark && item.Remark.toLowerCase().includes(remarkFilter.toLowerCase())
@@ -281,6 +289,7 @@ const [remarkFilter, setRemarkFilter] = useState("");
   setCategoryFilter("");
   setSessionFilter("");
   setModeFilter("");
+  setModeIdFilter("");
   setRemarkFilter("");
   setFromDate(null);
   setToDate(null);
@@ -435,6 +444,26 @@ const [remarkFilter, setRemarkFilter] = useState("");
                   startAdornment: <SearchIcon fontSize="small" sx={{ color: 'action.active', mr: 1 }} />,
                   endAdornment: remarkFilter && (
                     <IconButton size="small" onClick={() => setRemarkFilter("")}>
+                      <ClearIcon fontSize="small" />
+                    </IconButton>
+                  ),
+                }}
+              />
+            </Grid>
+
+            {/* Search Mode ID */}
+            <Grid item xs={12} sm={6} md={3}>
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="Search Mode ID"
+                variant="outlined"
+                value={modeIdFilter}
+                onChange={(e) => setModeIdFilter(e.target.value)}
+                InputProps={{
+                  startAdornment: <SearchIcon fontSize="small" sx={{ color: 'action.active', mr: 1 }} />,
+                  endAdornment: modeIdFilter && (
+                    <IconButton size="small" onClick={() => setModeIdFilter("")}>
                       <ClearIcon fontSize="small" />
                     </IconButton>
                   ),
