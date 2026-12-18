@@ -9,6 +9,7 @@ const FEES_ROUTES = {
   GET_ALL_TRANSACTIONS: buildUrl("fees/get_all_transactions.php"),
   GET_FEE_STRUCTURE: buildUrl("fees/get_fee_structure.php"),
   GET_FEE_TRANSACTION: buildUrl("fees/get_fee_transaction.php"),
+  GET_INSTALLMENT_DUE_SUMMARY: buildUrl("fees/get_installment_due_summary.php"),
   GET_OTHER_FEES_TRANSACTIONS: buildUrl("fees/get_other_fees_transactions.php"),
   GET_STUDENT_FEE_STRUCTURE: buildUrl("fees/get_student_fee_structure.php"),
   GET_TRANSACTION_BY_STUID: buildUrl("fees/get_transaction_by_stuid.php"),

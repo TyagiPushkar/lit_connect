@@ -37,6 +37,7 @@ const News = lazy(() => import("./pages/News"));
 const TimeTable = lazy(() => import("./pages/TimeTable"));
 const Transaction = lazy(() => import("./pages/Transactions"));
 const FeesSummaryView = lazy(() => import("./pages/FeesSummaryView"));
+const InstallmentDueView = lazy(() => import("./pages/InstallmentDueView"));
 const OtherFees = lazy(() => import("./pages/OtherFees"));
 const Subjects = lazy(() => import("./pages/Subjects"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -51,6 +52,7 @@ const Maps = lazy(() => import("./pages/Maps"));
 const VariableFeeStructure = lazy(() => import("./pages/VariableFeeStructure"));
 const MidTerm = lazy(() => import("./pages/MidTerm"));
 const AdminTask = lazy(() => import("./pages/AdminTask"));
+const AttendanceHold = lazy(() => import("./pages/AttendanceHold"));
 
 function App() {
   useEffect(() => {
@@ -207,6 +209,15 @@ function App() {
                 }
               />
               <Route
+                path="/installment-due"
+                element={
+                  <PrivateRoute
+                    element={InstallmentDueView}
+                    requiredRoles={["Accounts", "Front Desk", "Admin"]}
+                  />
+                }
+              />
+              <Route
                 path="/transactions"
                 element={
                   <PrivateRoute
@@ -303,6 +314,10 @@ function App() {
                       "Front Desk",
                       "Accounts"
                     ]} />}
+              />
+              <Route
+                path="/attendance-hold"
+                element={<PrivateRoute element={AttendanceHold} requiredRole="HR" />}
               />
               <Route
                 path="/hr-report"

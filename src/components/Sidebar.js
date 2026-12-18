@@ -50,6 +50,7 @@ import {
   Description as DescriptionIcon,
   Quiz as QuizIcon,
   CardMembership as CardMembershipIcon,
+  EventBusy as EventBusyIcon,
 } from "@mui/icons-material";
 import { useAuth } from "./auth/AuthContext";
 import HRSmileLogo from "../assets/images (1).png";
@@ -138,6 +139,7 @@ function Sidebar() {
         icon: <WorkspacePremiumIcon />,
       },
       { path: "/variable", name: "Variable Fees", icon: <PriceChangeIcon /> },
+      { path: "/attendance-hold", name: "Attendance Hold", icon: <EventBusyIcon /> },
       { path: "/hr-report", name: "Reports", icon: <AssessmentIcon /> },
       { path: "/notices", name: "Notices", icon: <CampaignIcon /> },
       { path: "/news", name: "News", icon: <NewspaperIcon /> },
@@ -150,6 +152,7 @@ function Sidebar() {
       { path: "/transactions", name: "Transactions", icon: <ReceiptLongIcon /> },
 
       { path: "/fees-summary", name: "Fees Summary", icon: <AnalyticsIcon /> },
+      { path: "/installment-due", name: "Installment Due", icon: <AssessmentIcon /> },
       { path: "/other-fees", name: "Other Fees", icon: <AddCardIcon /> },
       { path: "/students", name: "Students", icon: <SchoolIcon /> },
       {
@@ -186,6 +189,8 @@ function Sidebar() {
         name: "TaskList",
         icon: <TaskIcon />,
       },
+      { path: "/fees-summary", name: "Fees Summary", icon: <AnalyticsIcon /> },
+      { path: "/installment-due", name: "Installment Due", icon: <AssessmentIcon /> },
     );
   }
   // HR-specific routes

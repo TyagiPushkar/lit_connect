@@ -16,6 +16,7 @@ import axios from "axios";
 import MenuBookIcon from "@mui/icons-material/MenuBook"; // Import the icon
 import { Book } from "@mui/icons-material";
 import IssueBookDialog from "./IssueBookDialog";
+import IssueOtherBookDialog from "./IssueOtherBookDialog";
 import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -30,6 +31,7 @@ const StudentBooksView = () => {
   const [returnedBookDetails, setReturnedBookDetails] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openIssueDialog, setOpenIssueDialog] = useState(false); // Dialog state
+  const [openOtherIssueDialog, setOpenOtherIssueDialog] = useState(false);
   const [selectedTransactions, setSelectedTransactions] = useState([]);
 
   const fetchStudentAndBooks = async () => {
@@ -96,6 +98,14 @@ const StudentBooksView = () => {
 
   const handleCloseIssueDialog = () => {
     setOpenIssueDialog(false);
+  };
+
+  const handleOpenOtherIssueDialog = () => {
+    setOpenOtherIssueDialog(true);
+  };
+
+  const handleCloseOtherIssueDialog = () => {
+    setOpenOtherIssueDialog(false);
   };
   const handleBookIssued = () => {
     // You can refresh or update the issued books list after a successful book issue
@@ -167,8 +177,9 @@ const StudentBooksView = () => {
           boxShadow: 4,
           position: "relative",
           display: "flex",
-          flexDirection: "row",
-          alignItems: "center",
+          flexDirection: { xs: "column", md: "row" },
+          alignItems: { xs: "flex-start", md: "center" },
+          gap: 2,
           border: "1px solid #ddd",
           backgroundColor: "#f9f9f9",
         }}
@@ -189,7 +200,7 @@ const StudentBooksView = () => {
         />
 
         {/* Student Info */}
-        <Box sx={{ flex: 1, marginLeft: 3 }}>
+        <Box sx={{ flex: 1, marginLeft: { xs: 0, md: 3 } }}>
           {/* Student Name */}
           <Typography
             variant="h5"
@@ -210,23 +221,45 @@ const StudentBooksView = () => {
 
           {/* Enrollment Year */}
         </Box>
-        
-        {/* Issue New Book Button */}
-        <Button
-          onClick={handleOpenIssueDialog}
-          variant="contained"
+
+        {/* Issue Book Buttons */}
+        <Box
           sx={{
-            position: "absolute",
-            top: 16,
-            right: 36,
-            backgroundColor: "#CC7A00",
-            "&:hover": {
-              backgroundColor: "#CC7A00",
-            },
+            display: "flex",
+            gap: 1.5,
+            flexWrap: "wrap",
+            alignSelf: { xs: "stretch", md: "flex-start" },
           }}
         >
-          <AddIcon /> Issue Book
-        </Button>
+          <Button
+            onClick={handleOpenIssueDialog}
+            variant="contained"
+            startIcon={<AddIcon />}
+            sx={{
+              backgroundColor: "#CC7A00",
+              "&:hover": {
+                backgroundColor: "#b36b00",
+              },
+            }}
+          >
+            Issue Semester Book
+          </Button>
+          <Button
+            onClick={handleOpenOtherIssueDialog}
+            variant="outlined"
+            startIcon={<AddIcon />}
+            sx={{
+              color: "#CC7A00",
+              borderColor: "#CC7A00",
+              "&:hover": {
+                borderColor: "#b36b00",
+                backgroundColor: "rgba(204, 122, 0, 0.08)",
+              },
+            }}
+          >
+            Issue Other Book
+          </Button>
+        </Box>
       </Paper>
 
       <IssueBookDialog
@@ -234,6 +267,13 @@ const StudentBooksView = () => {
         course={studentData.Course}
         StudentId={studentId}
         onClose={handleCloseIssueDialog}
+        onSuccess={handleBookIssued}
+      />
+      <IssueOtherBookDialog
+        open={openOtherIssueDialog}
+        course={studentData.Course}
+        StudentId={studentId}
+        onClose={handleCloseOtherIssueDialog}
         onSuccess={handleBookIssued}
       />
       {/* Issued Books */}

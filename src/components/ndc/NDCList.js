@@ -530,6 +530,8 @@ const NDCList = () => {
       "Library Fee": student.library_status,
       "Variable Fee": student.variable_fee_status,
       "Academic Fee": student.academic_fee_status,
+      "Mid Term Exam": student.mid_term_exam,
+      "Att Hold": student.att_hold || "No",
       "Overall Status": getOverallStatus(student),
     }));
 
@@ -575,6 +577,19 @@ const NDCList = () => {
         color={isClear ? "success" : "error"}
         size="small"
         icon={getStatusIcon(status)}
+        variant="outlined"
+      />
+    );
+  };
+
+  const getAttHoldChip = (attHold) => {
+    const isHeld = String(attHold || "").trim().toLowerCase() === "yes";
+    return (
+      <Chip
+        label={isHeld ? "Yes" : "No"}
+        color={isHeld ? "error" : "success"}
+        size="small"
+        icon={isHeld ? <CancelIcon /> : <CheckCircleIcon />}
         variant="outlined"
       />
     );
@@ -942,6 +957,9 @@ const NDCList = () => {
                 Mid Term Exam Due
               </TableCell>
               <TableCell style={{ color: "white", fontWeight: "bold" }}>
+                Att Hold
+              </TableCell>
+              <TableCell style={{ color: "white", fontWeight: "bold" }}>
                 Overall Status
               </TableCell>
               <TableCell style={{ color: "white", fontWeight: "bold" }}>
@@ -955,7 +973,7 @@ const NDCList = () => {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={13} align="center" sx={{ py: 3 }}>
+                <TableCell colSpan={14} align="center" sx={{ py: 3 }}>
                   <Typography>Loading NDC dues data...</Typography>
                 </TableCell>
               </TableRow>
@@ -996,6 +1014,9 @@ const NDCList = () => {
                     </TableCell>
                     <TableCell>
                       {getStatusChip(student.mid_term_exam)}
+                    </TableCell>
+                    <TableCell>
+                      {getAttHoldChip(student.att_hold)}
                     </TableCell>
                     <TableCell>{getOverallStatusChip(student)}</TableCell>
                     <TableCell>
@@ -1060,7 +1081,7 @@ const NDCList = () => {
                 })
             ) : (
               <TableRow>
-                <TableCell colSpan={13} align="center" sx={{ py: 3 }}>
+                <TableCell colSpan={14} align="center" sx={{ py: 3 }}>
                   <Typography>No NDC dues data found</Typography>
                   {hasActiveFilters() && (
                     <Button

@@ -8,6 +8,7 @@ const STUDENTS_ROUTES = {
   GET_STUDENT_ID: buildUrl("students/get_student_id.php"),
   GET_TEMP: buildUrl("students/get_temp.php"),
   STUDENT_CERTIFICATE: buildUrl("students/student_certificate.php"),
+  ATTENDANCE_HOLD: buildUrl("students/attendance_hold.php"),
 };
 
 export default STUDENTS_ROUTES;

@@ -353,7 +353,7 @@ const VariableFeeManager = () => {
         }}
       >
         <Typography variant="h5" sx={{ fontWeight: 700, color: '#CC7A00', }}>
-          Variable Fee
+          Variable Fee 
         </Typography>
  
         {/* Template & Upload Controls */}

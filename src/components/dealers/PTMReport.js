@@ -3,7 +3,6 @@ import {
   Card,
   CardContent,
   Typography,
-  Grid,
   FormControl,
   InputLabel,
   Select,
@@ -22,6 +21,7 @@ import {
   Paper,
   TablePagination,
   Chip,
+  TextField,
 } from "@mui/material";
 import { GetApp, Assignment, Refresh } from "@mui/icons-material";
 import axios from "axios";
@@ -34,6 +34,33 @@ const defaultSemesters = [1, 2, 3, 4, 5, 6];
 
 const todayISO = () => new Date().toISOString().split("T")[0];
 
+const normalizeDateStr = (val) => {
+  if (!val) return "";
+  const str = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    return str.slice(0, 10);
+  }
+  const dmyMatch = str.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+  if (dmyMatch) {
+    return `${dmyMatch[3]}-${dmyMatch[2]}-${dmyMatch[1]}`;
+  }
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return "";
+  const yyyy = parsed.getFullYear();
+  const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+  const dd = String(parsed.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+};
+
+const isDateInRange = (ptmDate, fromDate, toDate) => {
+  if (!fromDate && !toDate) return true;
+  const normalized = normalizeDateStr(ptmDate);
+  if (!normalized) return false;
+  if (fromDate && normalized < fromDate) return false;
+  if (toDate && normalized > toDate) return false;
+  return true;
+};
+
 export default function PTMReport() {
   const [students, setStudents] = useState([]);
   const [ptmRecords, setPtmRecords] = useState([]);
@@ -44,6 +71,8 @@ export default function PTMReport() {
   const [session, setSession] = useState("all");
   const [course, setCourse] = useState("all");
   const [sem, setSem] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
   // Pagination for preview table
   const [page, setPage] = useState(0);
@@ -169,15 +198,16 @@ export default function PTMReport() {
           item.course.toLowerCase() === course.trim().toLowerCase();
         const matchSem =
           sem === "all" || String(item.sem).trim() === String(sem).trim();
+        const matchDate = isDateInRange(item.PTMDate, fromDate, toDate);
 
-        return matchSession && matchCourse && matchSem;
+        return matchSession && matchCourse && matchSem && matchDate;
       });
-  }, [ptmRecords, studentMap, students, session, course, sem]);
+  }, [ptmRecords, studentMap, students, session, course, sem, fromDate, toDate]);
 
   // Reset pagination when filters change
   useEffect(() => {
     setPage(0);
-  }, [session, course, sem]);
+  }, [session, course, sem, fromDate, toDate]);
 
   // Handle Excel Download
   const handleDownloadExcel = async () => {
@@ -257,15 +287,20 @@ export default function PTMReport() {
             item.course.toLowerCase() === course.trim().toLowerCase();
           const matchSem =
             sem === "all" || String(item.sem).trim() === String(sem).trim();
+          const matchDate = isDateInRange(item.ptmDate, fromDate, toDate);
 
-          return matchSession && matchCourse && matchSem;
+          return matchSession && matchCourse && matchSem && matchDate;
         });
 
       if (exportList.length === 0) {
+        const dateRangeText =
+          fromDate || toDate
+            ? `, Date: ${fromDate || "..."} to ${toDate || "..."}`
+            : "";
         Swal.fire({
           icon: "info",
           title: "No Records Found",
-          text: `No PTM records found for Session: ${session}, Course: ${course}, Sem: ${sem}.`,
+          text: `No PTM records found for Session: ${session}, Course: ${course}, Sem: ${sem}${dateRangeText}.`,
         });
         setStatusMsg("");
         return;
@@ -351,115 +386,160 @@ export default function PTMReport() {
         </Typography>
 
         {/* Controls */}
-        <Grid container spacing={2} alignItems="center">
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 2,
+            alignItems: "center",
+          }}
+        >
           {/* Session Selector */}
-          <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Session</InputLabel>
-              <Select
-                value={session}
-                label="Session"
-                onChange={(e) => setSession(e.target.value)}
-              >
-                <MenuItem value="all">All Sessions</MenuItem>
-                {availableSessions.map((s) => (
-                  <MenuItem key={s} value={s}>
-                    {s}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+          <FormControl
+            size="small"
+            sx={{ flex: { xs: "1 1 100%", sm: "1 1 160px" }, minWidth: 150 }}
+          >
+            <InputLabel>Session</InputLabel>
+            <Select
+              value={session}
+              label="Session"
+              onChange={(e) => setSession(e.target.value)}
+            >
+              <MenuItem value="all">All Sessions</MenuItem>
+              {availableSessions.map((s) => (
+                <MenuItem key={s} value={s}>
+                  {s}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
           {/* Course Selector */}
-          <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Course</InputLabel>
-              <Select
-                value={course}
-                label="Course"
-                onChange={(e) => setCourse(e.target.value)}
-              >
-                <MenuItem value="all">All Courses</MenuItem>
-                {availableCourses.map((c) => (
-                  <MenuItem key={c} value={c}>
-                    {c}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+          <FormControl
+            size="small"
+            sx={{ flex: { xs: "1 1 100%", sm: "1 1 160px" }, minWidth: 150 }}
+          >
+            <InputLabel>Course</InputLabel>
+            <Select
+              value={course}
+              label="Course"
+              onChange={(e) => setCourse(e.target.value)}
+            >
+              <MenuItem value="all">All Courses</MenuItem>
+              {availableCourses.map((c) => (
+                <MenuItem key={c} value={c}>
+                  {c}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
           {/* Semester Selector */}
-          <Grid item xs={12} sm={6} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Semester</InputLabel>
-              <Select
-                value={sem}
-                label="Semester"
-                onChange={(e) => setSem(e.target.value)}
-              >
-                <MenuItem value="all">All Semesters</MenuItem>
-                {availableSemesters.map((num) => (
-                  <MenuItem key={num} value={num}>
-                    Semester {num}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+          <FormControl
+            size="small"
+            sx={{ flex: { xs: "1 1 100%", sm: "1 1 140px" }, minWidth: 140 }}
+          >
+            <InputLabel>Semester</InputLabel>
+            <Select
+              value={sem}
+              label="Semester"
+              onChange={(e) => setSem(e.target.value)}
+            >
+              <MenuItem value="all">All Semesters</MenuItem>
+              {availableSemesters.map((num) => (
+                <MenuItem key={num} value={num}>
+                  Semester {num}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          {/* From Date */}
+          <TextField
+            label="From Date"
+            type="date"
+            variant="outlined"
+            size="small"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            InputLabelProps={{ shrink: true }}
+            inputProps={{ max: toDate || undefined }}
+            sx={{ flex: { xs: "1 1 100%", sm: "1 1 155px" }, minWidth: 150 }}
+          />
+
+          {/* To Date */}
+          <TextField
+            label="To Date"
+            type="date"
+            variant="outlined"
+            size="small"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            InputLabelProps={{ shrink: true }}
+            inputProps={{ min: fromDate || undefined }}
+            sx={{ flex: { xs: "1 1 100%", sm: "1 1 155px" }, minWidth: 150 }}
+          />
 
           {/* Action Buttons */}
-          <Grid item xs={12} sm={6} md={4}>
-            <Stack direction="row" spacing={2} justifyContent="flex-end">
-              <Button
-                variant="outlined"
-                onClick={fetchData}
-                disabled={loading || downloading}
-                startIcon={
-                  loading ? (
-                    <CircularProgress size={18} color="inherit" />
-                  ) : (
-                    <Refresh />
-                  )
-                }
-                sx={{
-                  color: "#CC7A00",
-                  borderColor: "#CC7A00",
-                  "&:hover": { borderColor: "#b36b00", bgcolor: "#fff3e0" },
-                  textTransform: "none",
-                }}
-              >
-                Refresh
-              </Button>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            justifyContent="flex-end"
+            sx={{
+              ml: { sm: "auto" },
+              width: { xs: "100%", sm: "auto" },
+              flexShrink: 0,
+            }}
+          >
+            <Button
+              variant="outlined"
+              onClick={fetchData}
+              disabled={loading || downloading}
+              startIcon={
+                loading ? (
+                  <CircularProgress size={18} color="inherit" />
+                ) : (
+                  <Refresh />
+                )
+              }
+              sx={{
+                color: "#CC7A00",
+                borderColor: "#CC7A00",
+                "&:hover": { borderColor: "#b36b00", bgcolor: "#fff3e0" },
+                textTransform: "none",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Refresh
+            </Button>
 
-              <Button
-                variant="contained"
-                onClick={handleDownloadExcel}
-                disabled={
-                  downloading || loading || filteredPtmRecords.length === 0
-                }
-                startIcon={
-                  downloading ? (
-                    <CircularProgress size={18} color="inherit" />
-                  ) : (
-                    <GetApp />
-                  )
-                }
-                sx={{
-                  bgcolor: "#CC7A00",
-                  "&:hover": { bgcolor: "#b36600" },
-                  textTransform: "none",
-                  fontWeight: 600,
-                }}
-              >
-                {downloading
-                  ? "Exporting..."
-                  : `Download Excel (${filteredPtmRecords.length})`}
-              </Button>
-            </Stack>
-          </Grid>
-        </Grid>
+            <Button
+              variant="contained"
+              onClick={handleDownloadExcel}
+              disabled={
+                downloading || loading || filteredPtmRecords.length === 0
+              }
+              startIcon={
+                downloading ? (
+                  <CircularProgress size={18} color="inherit" />
+                ) : (
+                  <GetApp />
+                )
+              }
+              sx={{
+                bgcolor: "#CC7A00",
+                "&:hover": { bgcolor: "#b36600" },
+                textTransform: "none",
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {downloading
+                ? "Exporting..."
+                : `Download Excel (${filteredPtmRecords.length})`}
+            </Button>
+          </Stack>
+        </Box>
 
         {/* Status Alert if any */}
         {statusMsg && (
