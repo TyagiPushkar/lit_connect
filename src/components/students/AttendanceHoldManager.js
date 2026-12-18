@@ -45,7 +45,7 @@ const AttendanceHoldManager = () => {
   const [students, setStudents] = useState([]);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [holdStatus, setHoldStatus] = useState("Yes");
-  const [attendancePercentage, setAttendancePercentage] = useState("");
+  const [particular, setParticular] = useState("");
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [attendanceHolds, setAttendanceHolds] = useState([]);
@@ -95,7 +95,7 @@ const AttendanceHoldManager = () => {
   };
 
   const handleAddHold = async () => {
-    if (!selectedStudent || !holdStatus || attendancePercentage === "") {
+    if (!selectedStudent || !holdStatus || !particular.trim()) {
       setSnackbarMessage("All fields are required.");
       setOpenSnackbar(true);
       return;
@@ -104,15 +104,15 @@ const AttendanceHoldManager = () => {
     try {
       const res = await axios.post(STUDENTS_ROUTES.ATTENDANCE_HOLD, {
         student_id: selectedStudent.StudentID,
+        particular: particular.trim(),
         hold: holdStatus,
-        attendance_percentage: attendancePercentage,
       });
 
       if (res.data.success) {
         Swal.fire("Success", "Attendance hold record added successfully.", "success");
         fetchAttendanceHolds(selectedStudent.StudentID);
         setHoldStatus("Yes");
-        setAttendancePercentage("");
+        setParticular("");
         setOpenDialog(false);
       } else {
         Swal.fire("Error", res.data.message || "Failed to add record.", "error");
@@ -123,10 +123,10 @@ const AttendanceHoldManager = () => {
   };
 
   const handleSampleDownload = () => {
-    const header = ["student_id", "hold", "Attendance%"];
+    const header = ["student_id", "particular", "hold"];
     const sample = [
-      ["STU001", "Yes", "65"],
-      ["STU002", "No", "85"],
+      ["STU001", '"Low attendance in Semester 3"', "Yes"],
+      ["STU002", '"Medical leave approved"', "No"],
     ];
 
     const csvContent =
@@ -286,11 +286,8 @@ const AttendanceHoldManager = () => {
           ID: item.id || "-",
           "Student ID": sid || "-",
           "Student Name": sname,
+          Particular: item.particular || "-",
           Hold: item.hold || "-",
-          "Attendance%":
-            item.attendance_percentage != null
-              ? Number(item.attendance_percentage)
-              : 0,
           "Date / Time": formatDateTimeStr(
             item.DateTime || item.date || item.created_at,
           ),
@@ -299,7 +296,7 @@ const AttendanceHoldManager = () => {
 
       const ws = XLSX.utils.json_to_sheet(dataForExport);
       const colWidths = Object.keys(dataForExport[0] || {}).map((key) => ({
-        wch: Math.max(key.length + 4, 15),
+        wch: key === "Particular" ? 40 : Math.max(key.length + 4, 15),
       }));
       ws["!cols"] = colWidths;
 
@@ -706,7 +703,7 @@ const AttendanceHoldManager = () => {
                       fontWeight: 600,
                     }}
                   >
-                    Hold
+                    Particular
                   </TableCell>
                   <TableCell
                     sx={{
@@ -715,7 +712,7 @@ const AttendanceHoldManager = () => {
                       fontWeight: 600,
                     }}
                   >
-                    Attendance%
+                    Hold
                   </TableCell>
                   <TableCell
                     sx={{
@@ -748,6 +745,15 @@ const AttendanceHoldManager = () => {
                         <TableRow key={item.id || index} hover>
                           <TableCell sx={{ fontWeight: 500 }}>{sid || "-"}</TableCell>
                           <TableCell>{sname}</TableCell>
+                          <TableCell
+                            sx={{
+                              maxWidth: 320,
+                              whiteSpace: "pre-wrap",
+                              wordBreak: "break-word",
+                            }}
+                          >
+                            {item.particular || "-"}
+                          </TableCell>
                           <TableCell>
                             <Box
                               component="span"
@@ -764,9 +770,6 @@ const AttendanceHoldManager = () => {
                             >
                               {item.hold}
                             </Box>
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 500 }}>
-                            {item.attendance_percentage}%
                           </TableCell>
                           <TableCell>
                             {formatDateTimeStr(item.DateTime || item.created_at)}
@@ -816,6 +819,15 @@ const AttendanceHoldManager = () => {
           }}
         >
           <TextField
+            label="Particular"
+            fullWidth
+            multiline
+            minRows={3}
+            value={particular}
+            onChange={(e) => setParticular(e.target.value)}
+            placeholder="Enter particular / reason..."
+          />
+          <TextField
             select
             label="Hold"
             fullWidth
@@ -825,14 +837,6 @@ const AttendanceHoldManager = () => {
             <MenuItem value="Yes">Yes</MenuItem>
             <MenuItem value="No">No</MenuItem>
           </TextField>
-          <TextField
-            label="Attendance%"
-            fullWidth
-            type="number"
-            inputProps={{ min: 0, max: 100, step: "0.01" }}
-            value={attendancePercentage}
-            onChange={(e) => setAttendancePercentage(e.target.value)}
-          />
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenDialog(false)} color="inherit">

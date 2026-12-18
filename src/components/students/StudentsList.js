@@ -3,8 +3,8 @@ import {
   Button, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, Snackbar, TablePagination,
   TableFooter, TextField, Tooltip, IconButton, Box,
-  Chip, Stack, Switch, FormControlLabel, Typography, InputAdornment,
-  CircularProgress
+  Chip, Stack, Typography, InputAdornment,
+  CircularProgress, Menu, ListItemIcon, ListItemText
 } from '@mui/material';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
@@ -23,6 +23,8 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import BlockIcon from "@mui/icons-material/Block";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import PauseCircleIcon from "@mui/icons-material/PauseCircle";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { format, eachDayOfInterval, isSunday } from 'date-fns';
 import { ATTENDANCE_ROUTES, AUTH_ROUTES, EMPLOYEE_ROUTES, FEES_ROUTES, HOLIDAY_ROUTES, STUDENTS_ROUTES } from "../../routes";
 
@@ -71,6 +73,18 @@ const StudentsList = () => {
   const [amount, setAmount] = useState("");
   const [isExporting, setIsExporting] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [statusMenuAnchor, setStatusMenuAnchor] = useState(null);
+  const [statusMenuStudent, setStatusMenuStudent] = useState(null);
+
+  const handleOpenStatusMenu = (event, student) => {
+    setStatusMenuAnchor(event.currentTarget);
+    setStatusMenuStudent(student);
+  };
+
+  const handleCloseStatusMenu = () => {
+    setStatusMenuAnchor(null);
+    setStatusMenuStudent(null);
+  };
 
   // Filter states
   const [courseFilter, setCourseFilter] = useState(
@@ -196,7 +210,14 @@ const StudentsList = () => {
         // Create a map of employee/student IDs to their IsActive status
         const statusMap = {};
         response.data.data.forEach((emp) => {
-          statusMap[emp.EmpId] = emp.IsActive === 1; // Convert 1/0 to true/false
+          const isActiveVal = Number(emp.IsActive);
+          if (isActiveVal === 2) {
+            statusMap[emp.EmpId] = "hold";
+          } else if (isActiveVal === 1) {
+            statusMap[emp.EmpId] = "active";
+          } else {
+            statusMap[emp.EmpId] = "inactive";
+          }
         });
         setEmployeeStatus(statusMap);
       } else {
@@ -213,7 +234,7 @@ const StudentsList = () => {
       return employeeStatus[studentId];
     }
     // If not found in employee list, assume active
-    return true;
+    return "active";
   };
 
   const applyFilters = (shouldResetPage = true) => {
@@ -290,10 +311,8 @@ const StudentsList = () => {
 
     // Apply active status filter
     if (isActiveFilter !== "all") {
-      const isActive = isActiveFilter === "active";
       filtered = filtered.filter((tx) => {
-        const studentActiveStatus = getStudentStatus(tx.StudentID);
-        return studentActiveStatus === isActive;
+        return getStudentStatus(tx.StudentID) === isActiveFilter;
       });
     }
 
@@ -357,12 +376,25 @@ const StudentsList = () => {
     navigate(`/student/${studentId}`);
   };
 
-  const handleToggleActive = async (student) => {
+  const handleStatusChange = async (student, newStatus) => {
+    const currentStatus = getStudentStatus(student.StudentID);
+    if (currentStatus === newStatus) return;
+
+    const actionMap = {
+      active: "enable",
+      hold: "hold",
+      inactive: "disable",
+    };
+    const isActiveNumMap = {
+      active: 1,
+      hold: 2,
+      inactive: 0,
+    };
+    const action = actionMap[newStatus];
+    if (!action) return;
+
     setLoading(true);
     try {
-      const currentStatus = getStudentStatus(student.StudentID);
-      const action = currentStatus ? "disable" : "enable";
-
       const response = await axios.post(
         EMPLOYEE_ROUTES.DISABLE_EMPLOYEE,
         {
@@ -372,28 +404,32 @@ const StudentsList = () => {
       );
 
       if (response.data.success) {
-        setSnackbarMessage(
-          `Student ${action === "enable" ? "enabled" : "disabled"} successfully`,
-        );
+        const statusLabel =
+          newStatus === "active"
+            ? "activated"
+            : newStatus === "hold"
+              ? "put on hold"
+              : "disabled";
+        setSnackbarMessage(`Student ${statusLabel} successfully`);
         setOpenSnackbar(true);
 
         // Update the employee status map
         setEmployeeStatus((prev) => ({
           ...prev,
-          [student.StudentID]: action === "enable",
+          [student.StudentID]: newStatus,
         }));
 
         // Also update the transactions if they have IsActive field
         setTransactions((prevTransactions) =>
           prevTransactions.map((tx) =>
             tx.StudentID === student.StudentID
-              ? { ...tx, IsActive: action === "enable" }
+              ? { ...tx, IsActive: isActiveNumMap[newStatus] }
               : tx,
           ),
         );
       } else {
         setSnackbarMessage(
-          response.data.message || `Failed to ${action} student`,
+          response.data.message || `Failed to update student status`,
         );
         setOpenSnackbar(true);
       }
@@ -445,7 +481,13 @@ const StudentsList = () => {
 
     // Prepare the data for export
     const dataForExport = filteredTransactions.map((student) => {
-      const isActive = getStudentStatus(student.StudentID);
+      const studentStatus = getStudentStatus(student.StudentID);
+      const statusLabel =
+        studentStatus === "active"
+          ? "Active"
+          : studentStatus === "hold"
+            ? "Hold"
+            : "Inactive";
       return {
         "Student ID": student.StudentID,
         Name: student.CandidateName,
@@ -477,7 +519,7 @@ const StudentsList = () => {
         "Transport Interest": student.InterestInTransport,
         "Submission Date": student.SubmissionDate,
         "Reference By": student.RefrenceBy,
-        Status: isActive ? "Active" : "Inactive",
+        Status: statusLabel,
         "Last College": student.last_institute_name,
         "Annual Income": student.AnnualIncome,
       };
@@ -597,9 +639,8 @@ const StudentsList = () => {
         );
       }
       if (isActiveFilter !== "all") {
-        const isActive = isActiveFilter === "active";
         targetStudents = targetStudents.filter(
-          (s) => getStudentStatus(s.StudentID) === isActive
+          (s) => getStudentStatus(s.StudentID) === isActiveFilter
         );
       }
       if (searchQuery) {
@@ -904,10 +945,15 @@ const StudentsList = () => {
   };
 
   // Calculate counts for summary
-  const activeCount = transactions.filter((tx) =>
-    getStudentStatus(tx.StudentID),
+  const activeCount = transactions.filter(
+    (tx) => getStudentStatus(tx.StudentID) === "active",
   ).length;
-  const inactiveCount = transactions.length - activeCount;
+  const holdCount = transactions.filter(
+    (tx) => getStudentStatus(tx.StudentID) === "hold",
+  ).length;
+  const inactiveCount = transactions.filter(
+    (tx) => getStudentStatus(tx.StudentID) === "inactive",
+  ).length;
 
   return (
     <div>
@@ -1110,6 +1156,7 @@ const StudentsList = () => {
               >
                 <MenuItem value="all">All Status</MenuItem>
                 <MenuItem value="active">Active Only</MenuItem>
+                <MenuItem value="hold">Hold Only</MenuItem>
                 <MenuItem value="inactive">Inactive Only</MenuItem>
               </Select>
             </FormControl>
@@ -1199,7 +1246,13 @@ const StudentsList = () => {
                 )}
                 {isActiveFilter !== "all" && (
                   <Chip
-                    label={`Status: ${isActiveFilter === "active" ? "Active" : "Inactive"}`}
+                    label={`Status: ${
+                      isActiveFilter === "active"
+                        ? "Active"
+                        : isActiveFilter === "hold"
+                          ? "Hold"
+                          : "Inactive"
+                    }`}
                     onDelete={() => setIsActiveFilter("all")}
                     size="small"
                   />
@@ -1230,7 +1283,7 @@ const StudentsList = () => {
                     Reset Mobile ID
                   </TableCell>
                   <TableCell style={{ color: "white" }}>
-                    Disable/Enable
+                    Change Status
                   </TableCell>
                 </>
               )}
@@ -1241,13 +1294,19 @@ const StudentsList = () => {
               filteredTransactions
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((tx) => {
-                  const isActive = getStudentStatus(tx.StudentID);
+                  const studentStatus = getStudentStatus(tx.StudentID);
+                  const isInactive = studentStatus === "inactive";
+                  const isHold = studentStatus === "hold";
                   return (
                     <TableRow
                       key={tx.TransactionId || tx.StudentID}
                       sx={{
-                        backgroundColor: !isActive ? "#f5f5f5" : "inherit",
-                        opacity: !isActive ? 0.7 : 1,
+                        backgroundColor: isInactive
+                          ? "#f5f5f5"
+                          : isHold
+                            ? "#fff8e1"
+                            : "inherit",
+                        opacity: isInactive ? 0.7 : 1,
                       }}
                     >
                       <TableCell>{tx.StudentID || "-"}</TableCell>
@@ -1271,10 +1330,30 @@ const StudentsList = () => {
                       <TableCell>{tx.mother_name || tx.MotherName || "-"}</TableCell>
                       <TableCell>
                         <Chip
-                          label={isActive ? "Active" : "Inactive"}
-                          color={isActive ? "success" : "error"}
+                          label={
+                            studentStatus === "active"
+                              ? "Active"
+                              : studentStatus === "hold"
+                                ? "Hold"
+                                : "Inactive"
+                          }
+                          color={
+                            studentStatus === "active"
+                              ? "success"
+                              : studentStatus === "hold"
+                                ? "warning"
+                                : "error"
+                          }
                           size="small"
-                          icon={isActive ? <CheckCircleIcon /> : <BlockIcon />}
+                          icon={
+                            studentStatus === "active" ? (
+                              <CheckCircleIcon />
+                            ) : studentStatus === "hold" ? (
+                              <PauseCircleIcon />
+                            ) : (
+                              <BlockIcon />
+                            )
+                          }
                         />
                       </TableCell>
                       <TableCell>
@@ -1305,22 +1384,14 @@ const StudentsList = () => {
                             </Tooltip>
                           </TableCell>
                           <TableCell>
-                            <Tooltip
-                              title={
-                                isActive ? "Disable Student" : "Enable Student"
-                              }
-                            >
-                              <FormControlLabel
-                                control={
-                                  <Switch
-                                    checked={isActive}
-                                    onChange={() => handleToggleActive(tx)}
-                                    disabled={loading}
-                                    color={isActive ? "primary" : "secondary"}
-                                  />
-                                }
-                                label=""
-                              />
+                            <Tooltip title="Change Status">
+                              <IconButton
+                                onClick={(e) => handleOpenStatusMenu(e, tx)}
+                                disabled={loading}
+                                size="small"
+                              >
+                                <MoreVertIcon />
+                              </IconButton>
                             </Tooltip>
                           </TableCell>
                         </>
@@ -1376,6 +1447,11 @@ const StudentsList = () => {
             variant="outlined"
           />
           <Chip
+            label={`Hold: ${holdCount}`}
+            color="warning"
+            variant="outlined"
+          />
+          <Chip
             label={`Inactive: ${inactiveCount}`}
             color="error"
             variant="outlined"
@@ -1389,6 +1465,61 @@ const StudentsList = () => {
           />
         )}
       </Box>
+
+      <Menu
+        anchorEl={statusMenuAnchor}
+        open={Boolean(statusMenuAnchor)}
+        onClose={handleCloseStatusMenu}
+      >
+        <MenuItem
+          selected={
+            Boolean(statusMenuStudent) &&
+            getStudentStatus(statusMenuStudent.StudentID) === "active"
+          }
+          onClick={() => {
+            const student = statusMenuStudent;
+            handleCloseStatusMenu();
+            if (student) handleStatusChange(student, "active");
+          }}
+        >
+          <ListItemIcon>
+            <CheckCircleIcon fontSize="small" color="success" />
+          </ListItemIcon>
+          <ListItemText>Active</ListItemText>
+        </MenuItem>
+        <MenuItem
+          selected={
+            Boolean(statusMenuStudent) &&
+            getStudentStatus(statusMenuStudent.StudentID) === "hold"
+          }
+          onClick={() => {
+            const student = statusMenuStudent;
+            handleCloseStatusMenu();
+            if (student) handleStatusChange(student, "hold");
+          }}
+        >
+          <ListItemIcon>
+            <PauseCircleIcon fontSize="small" color="warning" />
+          </ListItemIcon>
+          <ListItemText>Hold</ListItemText>
+        </MenuItem>
+        <MenuItem
+          selected={
+            Boolean(statusMenuStudent) &&
+            getStudentStatus(statusMenuStudent.StudentID) === "inactive"
+          }
+          onClick={() => {
+            const student = statusMenuStudent;
+            handleCloseStatusMenu();
+            if (student) handleStatusChange(student, "inactive");
+          }}
+        >
+          <ListItemIcon>
+            <BlockIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText>Inactive</ListItemText>
+        </MenuItem>
+      </Menu>
 
       <Snackbar
         open={openSnackbar}
