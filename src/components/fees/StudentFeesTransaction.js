@@ -15,6 +15,7 @@ import {
   TextField,
   Chip,
   Collapse,
+  MenuItem,
 } from "@mui/material"
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import { useParams } from "react-router-dom"
@@ -47,6 +48,63 @@ const StudentFeesTransaction = () => {
   const [variableFeesDialogOpen, setVariableFeesDialogOpen] = useState(false)
   const [paidVariableFees, setPaidVariableFees] = useState([])
   const [paidVariableDialogOpen, setPaidVariableDialogOpen] = useState(false)
+  const [attWriteupDialogOpen, setAttWriteupDialogOpen] = useState(false)
+  const [attWriteupLoading, setAttWriteupLoading] = useState(false)
+  const [attWriteupSaving, setAttWriteupSaving] = useState(false)
+  const [attParticular, setAttParticular] = useState("")
+  const [attHold, setAttHold] = useState("No")
+
+  const fetchLatestAttWriteup = async () => {
+    setAttWriteupLoading(true)
+    try {
+      const res = await axios.get(
+        `${STUDENTS_ROUTES.ATTENDANCE_HOLD}?student_id=${encodeURIComponent(studentId)}`
+      )
+      if (res.data.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+        const latest = res.data.data[0]
+        setAttParticular(latest.particular || "")
+        const holdNorm = String(latest.hold || "").trim().toLowerCase()
+        const isYes = holdNorm === "yes" || holdNorm === "1" || holdNorm === "true" || holdNorm === "hold"
+        setAttHold(isYes ? "Yes" : "No")
+      } else {
+        setAttParticular("")
+        setAttHold("No")
+      }
+    } catch (error) {
+      console.error("Error fetching latest attendance writeup:", error)
+      setAttParticular("")
+      setAttHold("No")
+    } finally {
+      setAttWriteupLoading(false)
+    }
+  }
+
+  const handleSaveAttWriteup = async () => {
+    if (!attParticular.trim()) {
+      alert("Particular is required.")
+      return
+    }
+    setAttWriteupSaving(true)
+    try {
+      const res = await axios.post(STUDENTS_ROUTES.ATTENDANCE_HOLD, {
+        student_id: studentId,
+        particular: attParticular.trim(),
+        hold: attHold,
+      })
+      if (res.data.success) {
+        setAttParticular("")
+        setAttHold("No")
+        setAttWriteupDialogOpen(false)
+      } else {
+        alert(res.data.message || "Failed to save attendance writeup")
+      }
+    } catch (error) {
+      console.error("Error saving attendance writeup:", error)
+      alert("Error saving attendance writeup")
+    } finally {
+      setAttWriteupSaving(false)
+    }
+  }
   const formatDate = (datetime) => {
     if (!datetime) return "-"
     const dateObj = new Date(datetime)
@@ -373,6 +431,25 @@ const StudentFeesTransaction = () => {
             <strong>Session:</strong> {studentData.Session}
           </Typography>
         </Box>
+
+        {user && user.role === "HR" && (
+          <Box sx={{ mb: 3, mr: 2, display: "flex", gap: 2 }}>
+            <Button
+              variant="contained"
+              onClick={() => {
+                fetchLatestAttWriteup()
+                setAttWriteupDialogOpen(true)
+              }}
+              sx={{
+                backgroundColor: "#CC7A00",
+                "&:hover": { backgroundColor: "#b56700" },
+                color: "white",
+              }}
+            >
+              Att writeup
+            </Button>
+          </Box>
+        )}
 
         {variableFees.length > 0 && (
           <Box sx={{ mb: 3, display: 'flex', gap: 2 }}>
@@ -806,6 +883,66 @@ const StudentFeesTransaction = () => {
         </Dialog>
 
       )}
+
+      {/* Att Writeup Dialog (HR only) */}
+      <Dialog
+        open={attWriteupDialogOpen}
+        onClose={() => setAttWriteupDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <Box sx={{ p: 3 }}>
+          <Typography variant="h6" fontWeight={700} color="#CC7A00" gutterBottom>
+            Att Writeup - {studentData?.CandidateName} ({studentId})
+          </Typography>
+
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
+            {attWriteupLoading ? (
+              <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+                <CircularProgress size={24} />
+              </Box>
+            ) : (
+              <>
+                <TextField
+                  label="Particular"
+                  required
+                  size="small"
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  value={attParticular}
+                  onChange={(e) => setAttParticular(e.target.value)}
+                  placeholder="Enter attendance writeup / particular..."
+                />
+                <TextField
+                  select
+                  label="Hold"
+                  size="small"
+                  fullWidth
+                  value={attHold}
+                  onChange={(e) => setAttHold(e.target.value)}
+                >
+                  <MenuItem value="Yes">Yes</MenuItem>
+                  <MenuItem value="No">No</MenuItem>
+                </TextField>
+              </>
+            )}
+            <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 1 }}>
+              <Button onClick={() => setAttWriteupDialogOpen(false)} variant="outlined">
+                Close
+              </Button>
+              <Button
+                variant="contained"
+                onClick={handleSaveAttWriteup}
+                disabled={attWriteupLoading || attWriteupSaving || !attParticular.trim()}
+                sx={{ backgroundColor: "#CC7A00", "&:hover": { backgroundColor: "#b56700" } }}
+              >
+                {attWriteupSaving ? <CircularProgress size={20} color="inherit" /> : "Submit"}
+              </Button>
+            </Box>
+          </Box>
+        </Box>
+      </Dialog>
     </Box>
   )
 }
