@@ -171,7 +171,9 @@ const NDCList = () => {
       if (response.data && response.data.success && Array.isArray(response.data.data)) {
         const statusMap = {};
         response.data.data.forEach((emp) => {
-          statusMap[emp.EmpId] = emp.IsActive === 1;
+          const isActiveVal = Number(emp.IsActive);
+          statusMap[emp.EmpId] =
+            isActiveVal === 2 ? "hold" : isActiveVal === 1 ? "active" : "inactive";
         });
         setEmployeeStatus(statusMap);
       }
@@ -180,14 +182,23 @@ const NDCList = () => {
     }
   };
 
-  const getStudentIsActive = (student) => {
+  const getStudentStatus = (student) => {
     if (student.IsActive !== undefined && student.IsActive !== null) {
-      return Number(student.IsActive) === 1;
+      const val = Number(student.IsActive);
+      if (val === 2) return "hold";
+      if (val === 1) return "active";
+      return "inactive";
     }
     if (employeeStatus[student.StudentID] !== undefined) {
       return employeeStatus[student.StudentID];
     }
-    return true; // Default to active
+    return "active"; // Default to active
+  };
+
+  const STATUS_META = {
+    active: { label: "Active", color: "success" },
+    hold: { label: "Hold", color: "warning" },
+    inactive: { label: "Inactive", color: "error" },
   };
 
   useEffect(() => {
@@ -268,10 +279,9 @@ const NDCList = () => {
     }
 
     if (isActiveFilter !== "all") {
-      const targetActive = isActiveFilter === "active";
-      filtered = filtered.filter((student) => {
-        return getStudentIsActive(student) === targetActive;
-      });
+      filtered = filtered.filter(
+        (student) => getStudentStatus(student) === isActiveFilter,
+      );
     }
 
     setFilteredStudents(filtered);
@@ -523,7 +533,7 @@ const NDCList = () => {
     const dataForExport = filteredStudents.map((student) => ({
       "Student ID": student.StudentID,
       Name: student.CandidateName,
-      Status: getStudentIsActive(student) ? "Active" : "Inactive",
+      Status: STATUS_META[getStudentStatus(student)].label,
       Course: student.Course,
       Semester: student.Sem,
       Session: student.Session,
@@ -637,8 +647,9 @@ const NDCList = () => {
     (student) => student.ndc_status.toLowerCase() === "clear",
   ).length;
   const dueCount = students.length - clearCount;
-  const activeCount = students.filter((student) => getStudentIsActive(student)).length;
-  const inactiveCount = students.length - activeCount;
+  const activeCount = students.filter((student) => getStudentStatus(student) === "active").length;
+  const holdCount = students.filter((student) => getStudentStatus(student) === "hold").length;
+  const inactiveCount = students.filter((student) => getStudentStatus(student) === "inactive").length;
 
   return (
     <div>
@@ -668,6 +679,12 @@ const NDCList = () => {
             <Chip
               label={`Active: ${activeCount}`}
               color="success"
+              size="small"
+              variant="outlined"
+            />
+            <Chip
+              label={`Hold: ${holdCount}`}
+              color="warning"
               size="small"
               variant="outlined"
             />
@@ -859,7 +876,8 @@ const NDCList = () => {
               }}
             >
               <option value="all">All</option>
-              <option value="active">Active </option>
+              <option value="active">Active</option>
+              <option value="hold">Hold</option>
               <option value="inactive">Inactive</option>
             </TextField>
           </Stack>
@@ -907,12 +925,10 @@ const NDCList = () => {
                 )}
                 {isActiveFilter !== "all" && (
                   <Chip
-                    label={`Status: ${
-                      isActiveFilter === "active" ? "Active" : "Inactive"
-                    }`}
+                    label={`Status: ${STATUS_META[isActiveFilter]?.label || isActiveFilter}`}
                     onDelete={() => setIsActiveFilter("all")}
                     size="small"
-                    color={isActiveFilter === "active" ? "success" : "error"}
+                    color={STATUS_META[isActiveFilter]?.color || "default"}
                     variant="outlined"
                   />
                 )}
@@ -981,7 +997,9 @@ const NDCList = () => {
               filteredStudents
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((student) => {
-                  const isActive = getStudentIsActive(student);
+                  const studentStatus = getStudentStatus(student);
+                  const isActive = studentStatus === "active";
+                  const statusMeta = STATUS_META[studentStatus];
                   return (
                     <TableRow
                       key={student.StudentID}
@@ -994,8 +1012,8 @@ const NDCList = () => {
                       <TableCell>{student.CandidateName}</TableCell>
                       <TableCell>
                         <Chip
-                          label={isActive ? "Active" : "Inactive"}
-                          color={isActive ? "success" : "error"}
+                          label={statusMeta.label}
+                          color={statusMeta.color}
                           size="small"
                           variant="outlined"
                         />

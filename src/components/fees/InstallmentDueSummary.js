@@ -312,6 +312,7 @@ const InstallmentDueSummary = () => {
           >
             <MenuItem value="ALL">All</MenuItem>
             <MenuItem value="ACTIVE">Active</MenuItem>
+            <MenuItem value="HOLD">Hold</MenuItem>
             <MenuItem value="INACTIVE">Inactive</MenuItem>
           </Select>
         </FormControl>
@@ -428,9 +429,11 @@ const InstallmentDueSummary = () => {
                     color={
                       row.status === "ACTIVE"
                         ? "success"
-                        : row.status === "INACTIVE"
-                          ? "error"
-                          : "primary"
+                        : row.status === "HOLD"
+                          ? "warning"
+                          : row.status === "INACTIVE"
+                            ? "error"
+                            : "primary"
                     }
                     variant="outlined"
                   />
