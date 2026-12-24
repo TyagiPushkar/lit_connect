@@ -22,10 +22,14 @@ import {
   IconButton,
   Tooltip,
   Typography,
+  Collapse,
 } from "@mui/material";
 import SearchIcon from '@mui/icons-material/Search';
 import ClearIcon from '@mui/icons-material/Clear';
 import DownloadIcon from '@mui/icons-material/Download';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import axios from "axios";
 import TransactionDialog from "./TransactionDialog";
 // Assuming AddFeeStructureDialog is a separate component you have
@@ -72,6 +76,7 @@ const VariableFeesTransaction = () => {
   const navigate = useNavigate(); // Keep if used elsewhere, otherwise can be removed
 
   // Filter states
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [remarkSearchTerm, setRemarkSearchTerm] = useState("");
   const [modeIdSearchTerm, setModeIdSearchTerm] = useState("");
@@ -208,6 +213,19 @@ const VariableFeesTransaction = () => {
     setToDate(null);
   };
 
+  const activeFilterCount = [
+    searchTerm,
+    remarkSearchTerm,
+    modeIdSearchTerm,
+    courseFilter,
+    branchFilter,
+    installmentFilter,
+    sessionFilter,
+    modeFilter,
+    fromDate,
+    toDate,
+  ].filter(Boolean).length;
+
   const exportToExcel = () => {
     // Prepare data for export
     const dataForExport = filteredStructures.map(item => ({
@@ -286,6 +304,26 @@ const VariableFeesTransaction = () => {
           </Typography>
           <Box display="flex" gap={1.5} sx={{ width: { xs: '100%', sm: 'auto' }, justifyContent: 'flex-end' }}>
             <Button
+              variant={filtersExpanded ? "contained" : "outlined"}
+              startIcon={<FilterListIcon />}
+              endIcon={filtersExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+              onClick={() => setFiltersExpanded((prev) => !prev)}
+              sx={{
+                height: 40,
+                textTransform: 'none',
+                fontWeight: 'medium',
+                borderColor: '#CC7A00',
+                color: filtersExpanded ? '#ffffff' : '#CC7A00',
+                backgroundColor: filtersExpanded ? '#CC7A00' : 'transparent',
+                '&:hover': {
+                  borderColor: '#B8690A',
+                  backgroundColor: filtersExpanded ? '#B8690A' : 'rgba(204, 122, 0, 0.08)',
+                },
+              }}
+            >
+              Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+            </Button>
+            <Button
               variant="contained"
               color="success"
               startIcon={<DownloadIcon />}
@@ -303,18 +341,18 @@ const VariableFeesTransaction = () => {
           </Box>
         </Box>
 
-        {/* Filters Panel */}
-        <Paper
-          elevation={1}
-          sx={{
-            p: 2,
-            mb: 2,
-            borderRadius: 2,
-            backgroundColor: '#ffffff',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)',
-            flexShrink: 0
-          }}
-        >
+        {/* Collapsible Filters Panel */}
+        <Collapse in={filtersExpanded} sx={{ flexShrink: 0 }}>
+          <Paper
+            elevation={1}
+            sx={{
+              p: 2,
+              mb: 2,
+              borderRadius: 2,
+              backgroundColor: '#ffffff',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)',
+            }}
+          >
           <Grid container spacing={2} alignItems="center">
             {/* Search ID/Name */}
             <Grid item xs={12} sm={6} md={3}>
@@ -474,6 +512,7 @@ const VariableFeesTransaction = () => {
             </Grid>
           </Grid>
         </Paper>
+        </Collapse>
 
         {/* AddFeeStructureDialog is assumed to be an external component */}
         <AddFeeStructureDialog
