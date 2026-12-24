@@ -76,6 +76,7 @@ const VariableFeesTransaction = () => {
   const [remarkSearchTerm, setRemarkSearchTerm] = useState("");
   const [modeIdSearchTerm, setModeIdSearchTerm] = useState("");
   const [courseFilter, setCourseFilter] = useState("");
+  const [branchFilter, setBranchFilter] = useState("");
   const [installmentFilter, setInstallmentFilter] = useState("");
   const [sessionFilter, setSessionFilter] = useState("");
   const [modeFilter, setModeFilter] = useState("");
@@ -88,7 +89,7 @@ const VariableFeesTransaction = () => {
 
   useEffect(() => {
     applyFilters();
-  }, [structures, searchTerm, remarkSearchTerm, modeIdSearchTerm, courseFilter, installmentFilter, sessionFilter, modeFilter, fromDate, toDate]);
+  }, [structures, searchTerm, remarkSearchTerm, modeIdSearchTerm, courseFilter, branchFilter, installmentFilter, sessionFilter, modeFilter, fromDate, toDate]);
 
   const fetchFeeStructures = async () => {
     try {
@@ -106,6 +107,8 @@ const VariableFeesTransaction = () => {
       setOpenSnackbar(true);
     }
   };
+
+  const getBranchValue = (item) => item?.branch || item?.Branch || item?.course || "";
 
   const applyFilters = () => {
     let filtered = [...structures];
@@ -138,6 +141,12 @@ const VariableFeesTransaction = () => {
     if (courseFilter) {
       filtered = filtered.filter(
         (item) => item.course && item.course === courseFilter
+      );
+    }
+    // Apply branch filter
+    if (branchFilter) {
+      filtered = filtered.filter(
+        (item) => getBranchValue(item) === branchFilter
       );
     }
     // Apply installment filter
@@ -191,6 +200,7 @@ const VariableFeesTransaction = () => {
     setRemarkSearchTerm("");
     setModeIdSearchTerm("");
     setCourseFilter("");
+    setBranchFilter("");
     setInstallmentFilter("");
     setSessionFilter("");
     setModeFilter("");
@@ -204,6 +214,7 @@ const VariableFeesTransaction = () => {
       "Student ID": item.stu_id,
       "Student Name": item.CandidateName,
       "Course": item.course,
+      "Branch": getBranchValue(item),
       "Session": item.Session,
       "Particular": item.particular || item.Particular || "",
       "Payment Mode": item.mode,
@@ -233,6 +244,7 @@ const VariableFeesTransaction = () => {
 
   // Get unique values for filters
   const uniqueCourses = [...new Set(structures.map(item => item.course))].filter(Boolean);
+  const uniqueBranches = [...new Set(structures.map(item => getBranchValue(item)))].filter(Boolean);
   const uniqueInstallments = [...new Set(structures.map(item => item.installment))].filter(Boolean);
   const uniqueSessions = [...new Set(structures.map(item => item.Session))].filter(Boolean);
   const uniqueModes = [...new Set(structures.map(item => item.mode))].filter(Boolean);
@@ -372,6 +384,19 @@ const VariableFeesTransaction = () => {
                   <MenuItem value="">All Courses</MenuItem>
                   {uniqueCourses.map((course) => (
                     <MenuItem key={course} value={course}>{course}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+
+            {/* Branch */}
+            <Grid item xs={6} sm={4} md={2}>
+              <FormControl fullWidth size="small">
+                <InputLabel>Branch</InputLabel>
+                <Select value={branchFilter} label="Branch" onChange={(e) => setBranchFilter(e.target.value)}>
+                  <MenuItem value="">All Branches</MenuItem>
+                  {uniqueBranches.map((branch) => (
+                    <MenuItem key={branch} value={branch}>{branch}</MenuItem>
                   ))}
                 </Select>
               </FormControl>

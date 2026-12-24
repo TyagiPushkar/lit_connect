@@ -538,9 +538,9 @@ const NDCList = () => {
       Semester: student.Sem,
       Session: student.Session,
       "Library Fee": student.library_status,
-      "Variable Fee": student.variable_fee_status,
       "Academic Fee": student.academic_fee_status,
       "Mid Term Exam": student.mid_term_exam,
+      "Variable Fee": student.variable_fee_status,
       "Att Hold": student.att_hold || "No",
       "Overall Status": getOverallStatus(student),
     }));
@@ -964,13 +964,13 @@ const NDCList = () => {
                 Library Due
               </TableCell>
               <TableCell style={{ color: "white", fontWeight: "bold" }}>
-                Variable Fee Due
-              </TableCell>
-              <TableCell style={{ color: "white", fontWeight: "bold" }}>
                 Academic Fee Due
               </TableCell>
               <TableCell style={{ color: "white", fontWeight: "bold" }}>
                 Mid Term Exam Due
+              </TableCell>
+              <TableCell style={{ color: "white", fontWeight: "bold" }}>
+                Variable Fee Due
               </TableCell>
               <TableCell style={{ color: "white", fontWeight: "bold" }}>
                 Att Hold
@@ -1025,13 +1025,13 @@ const NDCList = () => {
                       {getStatusChip(student.library_status)}
                     </TableCell>
                     <TableCell>
-                      {getStatusChip(student.variable_fee_status)}
-                    </TableCell>
-                    <TableCell>
                       {getStatusChip(student.academic_fee_status)}
                     </TableCell>
                     <TableCell>
                       {getStatusChip(student.mid_term_exam)}
+                    </TableCell>
+                    <TableCell>
+                      {getStatusChip(student.variable_fee_status)}
                     </TableCell>
                     <TableCell>
                       {getAttHoldChip(student.att_hold)}
